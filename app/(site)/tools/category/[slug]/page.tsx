@@ -6,7 +6,7 @@ import { getLiveTools } from "@/lib/tools/data";
 import { MIN_TOOLS_TO_INDEX } from "@/lib/tools/catalog";
 import { toCard, toolsMetadata, breadcrumbJsonLd, categoryPath } from "@/lib/tools/seo";
 import { jsonLdString } from "@/lib/seo";
-import ToolCard from "@/components/tools/ToolCard";
+import { ToolList } from "@/components/tools/ToolCard";
 
 export const revalidate = 300;
 
@@ -56,13 +56,11 @@ export default async function ToolCategoryPage({ params }: { params: { slug: str
         <span aria-current="page" className="text-ink/80 dark:text-white/80">{category.name}</span>
       </nav>
       <header className="mt-4 max-w-3xl">
-        <h1 className="font-display text-3xl font-bold text-ink dark:text-white sm:text-4xl">{category.name}</h1>
+        <h1 className="font-display text-4xl font-extrabold tracking-[-0.03em] text-ink dark:text-white sm:text-5xl">{category.name}</h1>
         <p className="mt-3 text-base leading-relaxed text-ink/65 dark:text-white/65">{category.description}</p>
       </header>
-      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {tools.map((t) => (
-          <ToolCard key={t.slug} tool={toCard(t)} />
-        ))}
+      <div className="mt-8">
+        <ToolList tools={tools.map(toCard)} />
       </div>
     </div>
   );

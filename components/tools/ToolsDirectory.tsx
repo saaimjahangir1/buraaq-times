@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search as SearchIcon, X } from "lucide-react";
-import ToolCard, { type ToolCardData } from "./ToolCard";
+import { ToolList, AccessBadge, type ToolCardData } from "./ToolCard";
+import LeadPreview from "./LeadPreview";
 
 interface CategoryData {
   slug: string;
@@ -11,152 +12,144 @@ interface CategoryData {
   description: string;
 }
 
-/** Below this many tools, the featured / popular / recent rows would only repeat the same cards. */
-const SECTIONS_FROM = 6;
-
-function Grid({ tools }: { tools: ToolCardData[] }) {
-  return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {tools.map((t) => (
-        <ToolCard key={t.slug} tool={t} />
-      ))}
-    </div>
-  );
-}
-
-function Section({ eyebrow, title, children, action }: { eyebrow: string; title: string; children: React.ReactNode; action?: React.ReactNode }) {
-  return (
-    <section className="mt-12">
-      <div className="mb-5 flex items-end justify-between gap-3">
-        <div>
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-signal">{eyebrow}</span>
-          <h2 className="font-display text-2xl font-bold text-ink dark:text-white">{title}</h2>
-        </div>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-
 export default function ToolsDirectory({
   tools,
   categories,
   featured,
   popular,
-  recent,
-  initialCategory = "",
+  comingSoon,
 }: {
   tools: ToolCardData[];
   categories: CategoryData[];
   featured: string[];
   popular: string[];
-  recent: string[];
-  initialCategory?: string;
+  /** Names of categories whose tools are still being built. */
+  comingSoon: string[];
 }) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState(initialCategory);
   const bySlug = useMemo(() => new Map(tools.map((t) => [t.slug, t])), [tools]);
-  const pick = (slugs: string[]) => slugs.map((s) => bySlug.get(s)).filter((t): t is ToolCardData => Boolean(t));
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return tools.filter((t) => {
-      if (category && t.categorySlug !== category) return false;
-      if (!q) return true;
-      return t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q) || t.categoryName.toLowerCase().includes(q);
-    });
-  }, [tools, query, category]);
+  // The featured tool: the first one an admin starred, else the most used, else the first.
+  const lead = bySlug.get(featured[0] ?? "") ?? bySlug.get(popular[0] ?? "") ?? tools[0];
+  const rest = tools.filter((t) => t.slug !== lead?.slug);
+  const sections = categories
+    .map((c) => ({ ...c, tools: rest.filter((t) => t.categorySlug === c.slug) }))
+    .filter((c) => c.tools.length);
+  const suggestions = [...popular.map((s) => bySlug.get(s)).filter((t): t is ToolCardData => Boolean(t)), ...tools]
+    .filter((t, i, all) => all.findIndex((x) => x.slug === t.slug) === i)
+    .slice(0, 4);
 
-  const filtering = Boolean(query.trim() || category);
-  const usedCategories = categories.filter((c) => tools.some((t) => t.categorySlug === c.slug));
-  const showSections = !filtering && tools.length >= SECTIONS_FROM;
+  const q = query.trim().toLowerCase();
+  const results = q
+    ? tools.filter((t) => `${t.name} ${t.description} ${t.categoryName}`.toLowerCase().includes(q))
+    : [];
 
   return (
     <>
-      {/* Search + category filters */}
-      <div className="mt-8">
-        <label className="glass-strong flex items-center gap-3 rounded-full px-5 py-3.5">
-          <SearchIcon size={18} className="shrink-0 text-ink/40 dark:text-white/40" aria-hidden="true" />
-          <span className="sr-only">Search tools</span>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search tools, e.g. PDF, GPA, resume…"
-            className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink/40 dark:text-white dark:placeholder:text-white/40"
-          />
-          {query ? (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="focus-ring rounded-full p-1 text-ink/40 hover:bg-black/5 dark:text-white/40 dark:hover:bg-white/10">
-              <X size={16} />
-            </button>
-          ) : null}
-        </label>
-        {usedCategories.length > 1 ? (
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-            {[{ slug: "", name: "All" }, ...usedCategories].map((c) => (
-              <button
-                key={c.slug || "all"}
-                type="button"
-                aria-pressed={category === c.slug}
-                onClick={() => setCategory(c.slug)}
-                className={`focus-ring rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                  category === c.slug ? "bg-signal text-white" : "bg-black/[0.05] text-ink/65 hover:bg-black/10 dark:bg-white/10 dark:text-white/65 dark:hover:bg-white/15"
-                }`}
-              >
-                {c.name}
+      {/* Opening: the question, and the search that answers it */}
+      <section className="grid gap-x-12 gap-y-8 pt-4 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end">
+        <div>
+        <h1 className="font-display text-[clamp(2.5rem,7vw,5rem)] font-extrabold leading-[0.95] tracking-[-0.035em] text-ink dark:text-white">
+          What do you need
+          <br className="hidden sm:block" /> to get done?
+        </h1>
+        <div className="mt-8 max-w-3xl">
+          <label className="flex items-center gap-3 border-b-2 border-ink/15 pb-3 transition-colors focus-within:border-signal dark:border-white/15">
+            <SearchIcon size={26} className="shrink-0 text-ink/35 dark:text-white/35" aria-hidden="true" />
+            <span className="sr-only">Search Buraaq Tools</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search tools, e.g. resume or PDF"
+              className="w-full min-w-0 bg-transparent font-display text-xl font-semibold text-ink outline-none placeholder:font-medium placeholder:text-ink/30 dark:text-white dark:placeholder:text-white/30 sm:text-3xl"
+            />
+            {query ? (
+              <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="focus-ring rounded-full p-1.5 text-ink/40 hover:bg-black/5 dark:text-white/40 dark:hover:bg-white/10">
+                <X size={20} />
               </button>
-            ))}
-          </div>
-        ) : null}
-      </div>
+            ) : null}
+          </label>
+          {suggestions.length > 1 ? (
+            <p className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-2 text-sm text-ink/55 dark:text-white/50">
+              <span className="mr-1">Try</span>
+              {suggestions.map((t) => (
+                <button
+                  key={t.slug}
+                  type="button"
+                  onClick={() => setQuery(t.name)}
+                  className="focus-ring rounded-full border border-black/10 px-3 py-1 text-ink/75 transition-colors hover:border-signal hover:text-signal dark:border-white/15 dark:text-white/75"
+                >
+                  {t.name}
+                </button>
+              ))}
+            </p>
+          ) : null}
+        </div>
+        </div>
+        <p className="max-w-sm text-sm leading-relaxed text-ink/60 dark:text-white/55 lg:pb-3">
+          Free tools from the Buraaq Times newsroom for everyday work: writing, documents, sums and study. Most of them work without an account.
+        </p>
+      </section>
 
-      {filtering ? (
-        <Section eyebrow="Results" title={`${results.length} ${results.length === 1 ? "tool" : "tools"}`}>
+      {q ? (
+        <section className="mt-10" aria-live="polite">
+          <h2 className="mb-4 font-display text-xl font-bold text-ink dark:text-white">
+            {results.length ? `${results.length} ${results.length === 1 ? "tool matches" : "tools match"} “${query.trim()}”` : `Nothing matches “${query.trim()}” yet`}
+          </h2>
           {results.length ? (
-            <Grid tools={results} />
+            <ToolList tools={results} />
           ) : (
-            <p className="glass rounded-glass p-6 text-sm text-ink/60 dark:text-white/60">
-              No tools match that yet. More tools are on the way — try another word.
+            <p className="max-w-xl text-ink/60 dark:text-white/55">
+              Try a shorter word, like “PDF” or “resume”. {comingSoon.length ? "More tools are on the way, listed at the bottom of this page." : ""}
             </p>
           )}
-        </Section>
-      ) : showSections ? (
-        <>
-          {pick(featured).length ? (
-            <Section eyebrow="Featured" title="Start here">
-              <Grid tools={pick(featured).slice(0, 6)} />
-            </Section>
-          ) : null}
-          {pick(popular).length ? (
-            <Section eyebrow="Popular" title="Most used this month">
-              <Grid tools={pick(popular).slice(0, 6)} />
-            </Section>
-          ) : null}
-          {pick(recent).length ? (
-            <Section eyebrow="New" title="Recently added">
-              <Grid tools={pick(recent).slice(0, 6)} />
-            </Section>
-          ) : null}
-          {usedCategories.map((c) => (
-            <Section
-              key={c.slug}
-              eyebrow="Category"
-              title={c.name}
-              action={
-                <Link href={`/tools/category/${c.slug}`} className="focus-ring rounded-full px-3 py-1.5 text-sm font-medium text-signal transition hover:bg-signal/10">
-                  View all
-                </Link>
-              }
-            >
-              <Grid tools={tools.filter((t) => t.categorySlug === c.slug)} />
-            </Section>
-          ))}
-        </>
+        </section>
       ) : (
-        <Section eyebrow="All tools" title="Available now">
-          <Grid tools={tools} />
-        </Section>
+        <>
+          {/* The featured tool, with a picture of what it makes */}
+          {lead ? (
+            <section className="glass-strong mt-12 grid items-center gap-8 rounded-[2rem] p-6 sm:p-10 md:grid-cols-[1.15fr_1fr]">
+              <div>
+                <p className="text-sm font-semibold text-signal">{lead.categoryName}</p>
+                <h2 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.02em] text-ink dark:text-white sm:text-4xl">{lead.name}</h2>
+                <p className="mt-3 max-w-md text-lg leading-relaxed text-ink/65 dark:text-white/65">{lead.description}</p>
+                <div className="mt-6 flex flex-wrap items-center gap-4">
+                  <Link href={lead.href} className="focus-ring inline-flex items-center rounded-full bg-signal px-6 py-3 font-semibold text-white shadow-glow transition hover:brightness-110 dark:text-black">
+                    Open {lead.name}
+                  </Link>
+                  <AccessBadge access={lead.access} />
+                </div>
+              </div>
+              <LeadPreview slug={lead.slug} icon={lead.icon} />
+            </section>
+          ) : null}
+
+          {/* Everything else, grouped by what people are doing */}
+          {sections.map((c) => (
+            <section key={c.slug} className="mt-14">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+                <div>
+                  <h2 className="font-display text-2xl font-bold tracking-[-0.01em] text-ink dark:text-white">{c.name}</h2>
+                  <p className="mt-1 max-w-xl text-sm text-ink/55 dark:text-white/50">{c.description}</p>
+                </div>
+                <Link href={`/tools/category/${c.slug}`} className="focus-ring rounded-full text-sm font-medium text-signal hover:underline">
+                  {c.tools.length > 1 ? `All ${c.tools.length + (lead?.categorySlug === c.slug ? 1 : 0)} tools` : "Open the list"}
+                </Link>
+              </div>
+              <ToolList tools={c.tools} />
+            </section>
+          ))}
+
+          {comingSoon.length ? (
+            <section className="mt-14 border-t border-black/10 pt-6 dark:border-white/10">
+              <h2 className="font-display text-lg font-bold text-ink dark:text-white">More on the way</h2>
+              <p className="mt-1 max-w-2xl text-ink/60 dark:text-white/55">
+                We&apos;re building new tools for {comingSoon.length > 1 ? `${comingSoon.slice(0, -1).join(", ")} and ${comingSoon.at(-1)}` : comingSoon[0]}. Each one appears on this page when it&apos;s ready.
+              </p>
+            </section>
+          ) : null}
+        </>
       )}
     </>
   );

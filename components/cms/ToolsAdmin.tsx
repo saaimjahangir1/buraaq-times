@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Star, Pencil, X, Loader2, Plus, Trash2, ExternalLink, CheckCircle2, AlertTriangle, Wrench } from "lucide-react";
+import { Star, Pencil, X, Loader2, Plus, Trash2, ExternalLink, CheckCircle2, AlertTriangle, ChevronUp, ChevronDown } from "lucide-react";
 import { cmsFetch } from "@/lib/cms-fetch";
 import Select from "@/components/Select";
 
@@ -53,12 +53,12 @@ const card =
   "rounded-[28px] border border-white/70 bg-white/45 p-5 shadow-[0_18px_44px_-24px_rgba(70,52,25,0.35)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.05] dark:shadow-[0_20px_50px_-24px_rgba(0,0,0,0.8)] sm:p-6";
 const field =
   "focus-ring w-full rounded-2xl border border-black/10 bg-white/70 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink/35 focus:border-signal dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:placeholder:text-white/30";
-const label = "mb-1 block text-xs font-semibold uppercase tracking-wide text-ink/55 dark:text-white/45";
+const label = "mb-1 block text-sm font-medium text-ink/75 dark:text-white/70";
 const btn = "focus-ring inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition disabled:opacity-50";
 const btnPrimary = `${btn} bg-signal text-black shadow-md hover:brightness-105`;
 const btnGhost = `${btn} border border-black/10 text-ink/75 hover:bg-black/5 dark:border-white/15 dark:text-white/75 dark:hover:bg-white/10`;
 const soft = "text-ink/60 dark:text-white/55";
-const KIND_LABEL: Record<Kind, string> = { page: "Own page", browser: "In browser", ai: "AI" };
+const KIND_LABEL: Record<Kind, string> = { page: "has its own page", browser: "runs in the browser", ai: "uses AI" };
 
 async function send(url: string, method: string, body: unknown) {
   const res = await cmsFetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -199,6 +199,11 @@ function ToolEditor({ tool, categories, onClose, onSaved }: { tool: AdminTool; c
               </div>
             </div>
           </div>
+          {f.access === "PREMIUM" ? (
+            <p className="rounded-2xl bg-amber-400/15 px-4 py-3 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
+              Premium tools are for paying readers, so they can only go on the site once accounts and payments are set up (Phase 4). That is also where you&apos;ll set the price. Until then, keep a tool Free to show it.
+            </p>
+          ) : null}
           {fieldEl({ k: "description", title: "Card description", placeholder: tool.defaults.description, hint: "One line, shown on the tool's card (max 200 characters)." })}
           {fieldEl({ k: "intro", title: "Page introduction", placeholder: tool.defaults.intro, rows: 3 })}
           <div className="grid gap-4 sm:grid-cols-2">
@@ -271,7 +276,9 @@ function ToolsTab({ data, reload }: { data: Data; reload: () => void }) {
   const [editing, setEditing] = useState<AdminTool | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const [filter, setFilter] = useState<"all" | "live" | "planned">("all");
+
+  const built = data.tools.filter((t) => t.ready).sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+  const planned = data.tools.filter((t) => !t.ready);
 
   const patch = async (slug: string, body: Record<string, unknown>) => {
     setBusy(slug);
@@ -286,109 +293,121 @@ function ToolsTab({ data, reload }: { data: Data; reload: () => void }) {
     }
   };
 
-  const live = data.tools.filter((t) => t.live).length;
-  const ready = data.tools.filter((t) => t.ready).length;
-  const shown = data.tools.filter((t) => (filter === "live" ? t.live : filter === "planned" ? !t.ready : true));
+  // Moving a tool rewrites the order of every built tool (10, 20, 30…).
+  const move = async (index: number, dir: -1 | 1) => {
+    const next = [...built];
+    const j = index + dir;
+    if (j < 0 || j >= next.length) return;
+    [next[index], next[j]] = [next[j], next[index]];
+    setBusy(next[j].slug);
+    setError("");
+    try {
+      for (let k = 0; k < next.length; k++) {
+        if (next[k].sortOrder !== (k + 1) * 10) await send(`/api/cms/tools/${next[k].slug}`, "PATCH", { sortOrder: (k + 1) * 10 });
+      }
+      reload();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't save the order");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const iconBtn = "focus-ring rounded-lg p-1.5 text-ink/55 transition hover:bg-black/5 hover:text-ink disabled:opacity-30 dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white";
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className={`text-sm ${soft}`}>
-          <strong className="text-ink dark:text-white">{live}</strong> live · {ready - live} built but off · {data.tools.length - ready} planned
-        </p>
-        <div className="flex gap-1 rounded-full bg-black/[0.06] p-1 dark:bg-white/10">
-          {(["all", "live", "planned"] as const).map((k) => (
-            <button
-              key={k}
-              onClick={() => setFilter(k)}
-              aria-pressed={filter === k}
-              className={`focus-ring rounded-full px-3 py-1 text-xs font-semibold capitalize transition ${filter === k ? "bg-ink text-white dark:bg-white dark:text-ink" : "text-ink/60 dark:text-white/60"}`}
-            >
-              {k}
-            </button>
-          ))}
-        </div>
-      </div>
-      {error ? <p className="text-sm text-red-700 dark:text-red-300">{error}</p> : null}
+    <div className="space-y-8">
+      {error ? <p className="rounded-2xl bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">{error}</p> : null}
 
-      <div className="overflow-x-auto overscroll-x-contain rounded-glass border border-black/10 dark:border-white/10">
-        <table className="w-full min-w-[860px] text-left text-sm">
-          <thead className="bg-white/60 text-xs uppercase tracking-wide text-ink/55 dark:bg-white/[0.03] dark:text-white/40">
-            <tr>
-              <th className="px-4 py-3 font-medium">Tool</th>
-              <th className="px-4 py-3 font-medium">Category</th>
-              <th className="px-4 py-3 font-medium">Type</th>
-              <th className="px-4 py-3 font-medium">Access</th>
-              <th className="px-4 py-3 font-medium">Order</th>
-              <th className="px-4 py-3 font-medium">Featured</th>
-              <th className="px-4 py-3 font-medium">On site</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-black/5 dark:divide-white/5">
-            {shown.map((t) => (
-              <tr key={t.slug} className={t.ready ? "" : "opacity-60"}>
-                <td className="px-4 py-3">
-                  <p className="font-medium text-ink dark:text-white">{t.name}</p>
-                  <p className={`font-mono text-[11px] ${soft}`}>{t.href}</p>
-                </td>
-                <td className={`whitespace-nowrap px-4 py-3 ${soft}`}>{t.category.name}</td>
-                <td className="whitespace-nowrap px-4 py-3">
-                  <span className="rounded-full bg-black/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase text-ink/70 dark:bg-white/10 dark:text-white/70">{KIND_LABEL[t.kind]}</span>
-                </td>
-                <td className="whitespace-nowrap px-4 py-3">
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${t.access === "PREMIUM" ? "bg-amber-400/20 text-amber-800 dark:text-amber-300" : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"}`}>
-                    {t.access === "PREMIUM" ? "Premium" : "Free"}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <input
-                    type="number"
-                    min={0}
-                    aria-label={`Order of ${t.name}`}
-                    defaultValue={t.sortOrder}
-                    onBlur={(e) => Number(e.target.value) !== t.sortOrder && patch(t.slug, { sortOrder: Math.max(0, Math.round(Number(e.target.value) || 0)) })}
-                    className="focus-ring w-16 rounded-xl border border-black/10 bg-white/70 px-2 py-1 text-sm text-ink dark:border-white/10 dark:bg-white/[0.06] dark:text-white"
-                  />
-                </td>
-                <td className="px-4 py-3">
-                  <button
-                    onClick={() => patch(t.slug, { featured: !t.featured })}
-                    disabled={busy === t.slug}
-                    aria-pressed={t.featured}
-                    aria-label={t.featured ? `Unfeature ${t.name}` : `Feature ${t.name}`}
-                    className={`focus-ring rounded-full p-1.5 transition ${t.featured ? "text-amber-500" : "text-ink/30 hover:text-amber-500 dark:text-white/30"}`}
-                  >
-                    <Star size={17} fill={t.featured ? "currentColor" : "none"} />
-                  </button>
-                </td>
-                <td className="whitespace-nowrap px-4 py-3">
-                  {t.ready ? (
-                    <div className="flex items-center gap-2">
-                      <Toggle on={t.enabled} disabled={busy === t.slug} onChange={(v) => patch(t.slug, { enabled: v })} labelText={`Show ${t.name} on the site`} />
-                      {busy === t.slug ? <Loader2 size={14} className="animate-spin text-ink/50" /> : null}
-                    </div>
-                  ) : (
-                    <span className={`text-xs ${soft}`}>Not built yet</span>
-                  )}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-right">
-                  <div className="flex items-center justify-end gap-1">
-                    {t.live ? (
-                      <a href={t.href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${t.name}`} className="focus-ring rounded-lg p-1.5 text-ink/55 hover:bg-black/5 hover:text-ink dark:text-white/50 dark:hover:bg-white/10">
-                        <ExternalLink size={15} />
+      <section>
+        <h2 className="text-lg font-semibold text-ink dark:text-white">Ready to use</h2>
+        <p className={`mt-1 text-sm ${soft}`}>Tools that are built. Switch one on to show it on the site; the order here is the order on the tools page.</p>
+        <ul className={`${card} mt-4 divide-y divide-black/[0.06] !p-0 dark:divide-white/10`}>
+          {built.map((t, i) => (
+            <li key={t.slug} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
+              <div className="min-w-0 flex-1 basis-60">
+                <p className="font-medium text-ink dark:text-white">{t.name}</p>
+                <p className={`mt-0.5 text-xs ${soft}`}>
+                  {t.category.name}, {KIND_LABEL[t.kind]}
+                  {t.live ? (
+                    <>
+                      {", "}
+                      <a href={t.href} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+                        {t.href}
                       </a>
-                    ) : null}
-                    <button onClick={() => setEditing(t)} aria-label={`Edit ${t.name}`} className="focus-ring rounded-lg p-1.5 text-ink/55 hover:bg-black/5 hover:text-ink dark:text-white/50 dark:hover:bg-white/10">
-                      <Pencil size={15} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
+                    </>
+                  ) : null}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="w-32">
+                  <Select
+                    value={t.access}
+                    onChange={(v) => v !== t.access && patch(t.slug, { access: v })}
+                    options={[
+                      { value: "FREE", label: "Free" },
+                      { value: "PREMIUM", label: "Premium" },
+                    ]}
+                  />
+                </div>
+                <button
+                  onClick={() => patch(t.slug, { featured: !t.featured })}
+                  disabled={busy === t.slug}
+                  aria-pressed={t.featured}
+                  title={t.featured ? "Featured at the top of the tools page" : "Feature at the top of the tools page"}
+                  className={`focus-ring flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${t.featured ? "bg-amber-400/20 text-amber-800 dark:text-amber-300" : "text-ink/55 hover:bg-black/5 dark:text-white/55 dark:hover:bg-white/10"}`}
+                >
+                  <Star size={14} fill={t.featured ? "currentColor" : "none"} /> {t.featured ? "Featured" : "Feature"}
+                </button>
+                <label className="flex items-center gap-2 text-xs font-semibold text-ink/70 dark:text-white/70">
+                  <Toggle on={t.enabled} disabled={busy === t.slug || (!t.enabled && t.access === "PREMIUM")} onChange={(v) => patch(t.slug, { enabled: v })} labelText={`Show ${t.name} on the site`} />
+                  {t.enabled ? "On the site" : t.access === "PREMIUM" ? "Premium: waits for payments" : "Hidden"}
+                </label>
+                <div className="flex items-center">
+                  <button onClick={() => move(i, -1)} disabled={i === 0 || Boolean(busy)} aria-label={`Move ${t.name} up`} className={iconBtn}>
+                    <ChevronUp size={16} />
+                  </button>
+                  <button onClick={() => move(i, 1)} disabled={i === built.length - 1 || Boolean(busy)} aria-label={`Move ${t.name} down`} className={iconBtn}>
+                    <ChevronDown size={16} />
+                  </button>
+                  <button onClick={() => setEditing(t)} aria-label={`Edit ${t.name}`} className={iconBtn}>
+                    <Pencil size={16} />
+                  </button>
+                </div>
+                {busy === t.slug ? <Loader2 size={15} className="animate-spin text-ink/50" /> : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold text-ink dark:text-white">Planned ({planned.length})</h2>
+        <p className={`mt-1 text-sm ${soft}`}>These come in the next phases and can&apos;t be switched on yet. You can already write their page text, so it&apos;s ready when the tool is.</p>
+        <div className="mt-4 gap-4 lg:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
+          {data.categories
+            .map((c) => ({ c, tools: planned.filter((t) => t.category.slug === c.slug) }))
+            .filter((g) => g.tools.length)
+            .map(({ c, tools }) => (
+              <div key={c.slug} className={`${card} !p-4`}>
+                <p className="px-1 text-sm font-semibold text-ink dark:text-white">{c.name}</p>
+                <ul className="mt-2">
+                  {tools.map((t) => (
+                    <li key={t.slug}>
+                      <button onClick={() => setEditing(t)} className="focus-ring flex w-full items-center justify-between gap-3 rounded-xl px-2 py-2 text-left text-sm text-ink/75 transition hover:bg-black/5 dark:text-white/70 dark:hover:bg-white/10">
+                        <span className="min-w-0 truncate">{t.name}</span>
+                        <span className="flex shrink-0 items-center gap-2 text-xs text-ink/45 dark:text-white/40">
+                          {t.kind === "ai" ? "AI" : "In browser"}
+                          <Pencil size={13} />
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </tbody>
-        </table>
-      </div>
+        </div>
+      </section>
       {editing ? <ToolEditor tool={editing} categories={data.categories} onClose={() => setEditing(null)} onSaved={reload} /> : null}
     </div>
   );
@@ -462,14 +481,27 @@ function UsageTab({ names }: { names: Map<string, string> }) {
   const total = u.tools.reduce((a, t) => ({ runs: a.runs + t.runs, errors: a.errors + t.errors, cost: a.cost + t.costUsd }), { runs: 0, errors: 0, cost: 0 });
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-4">
+      <section className={card}>
+        <h2 className="text-[15px] font-semibold text-ink dark:text-white">What these numbers mean</h2>
+        <div className={`mt-2 space-y-2 text-sm leading-relaxed ${soft}`}>
+          <p>
+            Calculators and PDF tools run on the visitor&apos;s own device, so they cost nothing and aren&apos;t counted here. AI tools are different: each time someone
+            presses the button, the site sends their text to Google&apos;s AI and gets an answer back. That is one <strong className="text-ink dark:text-white">run</strong>.
+          </p>
+          <p>
+            Google charges by the amount of text, measured in <strong className="text-ink dark:text-white">tokens</strong> (roughly ¾ of a word each): the text sent in, and the text written back. The cost below is
+            those tokens multiplied by the prices you enter under AI settings, so it stays at $0 until you add them.
+          </p>
+        </div>
+      </section>
+      <div className={`${card} grid grid-cols-2 gap-y-5 !py-5 sm:grid-cols-4 sm:divide-x sm:divide-black/10 sm:dark:divide-white/10`}>
         {[
           ["Runs today", String(u.today.runs)],
           ["AI cost today", usd(u.today.costUsd)],
           [`Runs, last ${u.days} days`, String(total.runs)],
           [`AI cost, last ${u.days} days`, usd(total.cost)],
         ].map(([k, v]) => (
-          <div key={k} className={card}>
+          <div key={k} className="sm:px-5 sm:first:pl-0">
             <p className={`text-xs ${soft}`}>{k}</p>
             <p className="mt-1 text-2xl font-light text-ink dark:text-white">{v}</p>
           </div>
@@ -477,7 +509,7 @@ function UsageTab({ names }: { names: Map<string, string> }) {
       </div>
       <div className="overflow-x-auto overscroll-x-contain rounded-glass border border-black/10 dark:border-white/10">
         <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="bg-white/60 text-xs uppercase tracking-wide text-ink/55 dark:bg-white/[0.03] dark:text-white/40">
+          <thead className="bg-white/60 text-xs text-ink/55 dark:bg-white/[0.03] dark:text-white/40">
             <tr>
               <th className="px-4 py-3 font-medium">Tool</th>
               <th className="px-4 py-3 font-medium">Runs</th>
@@ -490,7 +522,7 @@ function UsageTab({ names }: { names: Map<string, string> }) {
             {u.tools.length === 0 ? (
               <tr>
                 <td colSpan={5} className={`px-4 py-8 text-center ${soft}`}>
-                  No AI tool runs yet. Calculators and PDF tools run in visitors&apos; browsers and aren&apos;t counted here.
+                  No AI runs yet. This fills up once an AI tool (the first is the AI Writing Assistant, in Phase 3) is on the site.
                 </td>
               </tr>
             ) : (
@@ -566,8 +598,8 @@ function SettingsTab({ data, reload }: { data: Data; reload: () => void }) {
       </section>
 
       <section className={card}>
-        <p className="text-[15px] font-semibold text-ink dark:text-white">Daily AI spending cap</p>
-        <p className={`mt-1 text-sm ${soft}`}>When today&apos;s AI cost reaches this, free AI runs pause until midnight (Pakistan time). 0 = no cap. Needs model prices below.</p>
+        <p className="text-[15px] font-semibold text-ink dark:text-white">Daily spending limit</p>
+        <p className={`mt-1 text-sm ${soft}`}>A safety net for your Google bill. When today&apos;s estimated AI cost reaches this amount, AI tools stop until midnight (Pakistan time). Leave it at 0 for no limit. It only works once the prices below are filled in.</p>
         <div className="mt-3 flex max-w-xs items-center gap-2">
           <span className="text-sm text-ink dark:text-white">US$</span>
           <input aria-label="Daily cap in US dollars" type="number" min={0} step="0.5" value={cap} onChange={(e) => setCap(e.target.value)} placeholder="0" className={field} />
@@ -575,10 +607,16 @@ function SettingsTab({ data, reload }: { data: Data; reload: () => void }) {
       </section>
 
       <section className={card}>
-        <p className="text-[15px] font-semibold text-ink dark:text-white">Model prices</p>
-        <p className={`mt-1 text-sm ${soft}`}>US dollars per million tokens, from the provider&apos;s price list. Used to show what each run cost.</p>
+        <p className="text-[15px] font-semibold text-ink dark:text-white">Prices of the AI models you use</p>
+        <p className={`mt-1 text-sm ${soft}`}>
+          Copy these from{" "}
+          <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer" className="font-medium text-[rgb(var(--accent-ink))] underline-offset-2 hover:underline dark:text-signal">
+            Google&apos;s Gemini price list
+          </a>
+          : find your model, then enter its input and output price in US dollars per 1 million tokens. The model name must match exactly (the one shown above as your default).
+        </p>
         <div className="mt-3 space-y-2">
-          <div className={`grid grid-cols-[minmax(0,1fr)_100px_100px_36px] gap-2 px-1 text-[11px] font-semibold uppercase tracking-wide ${soft}`}>
+          <div className={`grid grid-cols-[minmax(0,1fr)_100px_100px_36px] gap-2 px-1 text-xs font-medium ${soft}`}>
             <span>Model</span>
             <span>Input $ / 1M</span>
             <span>Output $ / 1M</span>
@@ -615,8 +653,8 @@ function SettingsTab({ data, reload }: { data: Data; reload: () => void }) {
 const TABS = [
   ["tools", "Tools"],
   ["categories", "Categories"],
-  ["usage", "Usage & costs"],
-  ["settings", "Settings"],
+  ["usage", "AI usage"],
+  ["settings", "AI settings"],
 ] as const;
 
 export default function ToolsAdmin() {
@@ -642,24 +680,26 @@ export default function ToolsAdmin() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-ink dark:text-white">
-            <Wrench size={22} /> Buraaq Tools
-          </h1>
-          <p className={`mt-1 max-w-2xl text-sm ${soft}`}>Switch tools on or off, edit their pages and AI settings, and watch usage and costs. Changes show on the site within a few minutes.</p>
+          <h1 className="font-display text-2xl font-bold text-ink dark:text-white">Buraaq Tools</h1>
+          <p className={`mt-1 max-w-2xl text-sm ${soft}`}>
+            {data
+              ? `${data.tools.filter((t) => t.live).length} of ${data.tools.length} tools are on the site. Changes appear on the tools page within a few minutes.`
+              : "Choose which tools are on the site and how they work."}
+          </p>
         </div>
         <Link href="/tools" target="_blank" className={btnGhost}>
-          <ExternalLink size={15} /> View the directory
+          <ExternalLink size={15} /> Open the tools page
         </Link>
       </div>
 
-      <div className="no-scrollbar flex gap-1 overflow-x-auto rounded-full bg-black/[0.06] p-1 dark:bg-white/10" role="tablist">
+      <div className="no-scrollbar flex gap-6 overflow-x-auto border-b border-black/10 dark:border-white/10" role="tablist">
         {TABS.map(([k, t]) => (
           <button
             key={k}
             role="tab"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={`focus-ring shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${tab === k ? "bg-ink text-white shadow dark:bg-white dark:text-ink" : "text-ink/65 hover:text-ink dark:text-white/60 dark:hover:text-white"}`}
+            className={`focus-ring -mb-px shrink-0 border-b-2 px-1 pb-3 text-sm font-semibold transition ${tab === k ? "border-signal text-ink dark:text-white" : "border-transparent text-ink/55 hover:text-ink dark:text-white/50 dark:hover:text-white"}`}
           >
             {t}
           </button>

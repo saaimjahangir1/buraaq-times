@@ -67,7 +67,19 @@ export async function PATCH(req: NextRequest, { params }: { params: { slug: stri
     return NextResponse.json({ error: "No such category" }, { status: 400 });
   }
 
-  const existing = await prisma.tool.findUnique({ where: { slug: d.slug }, select: { launchedAt: true } });
+  const existing = await prisma.tool.findUnique({ where: { slug: d.slug }, select: { launchedAt: true, enabled: true, access: true } });
+
+  // Premium means "for paying readers". Until accounts and payments exist
+  // (Phase 4) a Premium tool would be shown as Premium but work for free, so it
+  // can't be on the site yet.
+  const access = data.access ?? (existing?.access === "PREMIUM" || existing?.access === "FREE" ? existing.access : d.access ?? "FREE");
+  const enabled = data.enabled ?? existing?.enabled ?? Boolean(d.defaultEnabled);
+  if (access === "PREMIUM" && enabled) {
+    return NextResponse.json(
+      { error: `Premium tools can go on the site once payments are set up (Phase 4). Hide ${d.name} first, or keep it Free.` },
+      { status: 409 }
+    );
+  }
   const values = {
     ...data,
     ...(faqs !== undefined ? { faqsJson: faqs && faqs.filter((f) => f.q && f.a).length ? JSON.stringify(faqs.filter((f) => f.q && f.a)) : null } : {}),

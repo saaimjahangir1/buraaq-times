@@ -48,11 +48,11 @@ export interface ToolDefaults {
 }
 
 export const TOOL_CATEGORIES: CategoryDefaults[] = [
-  { slug: "ai", name: "AI Tools", description: "Writing, study and career help from AI, checked against clear limits.", sortOrder: 1 },
-  { slug: "pdf", name: "PDF & Documents", description: "Merge, split, compress and convert PDFs. Files stay on your device.", sortOrder: 2 },
-  { slug: "calculators", name: "Calculators & Converters", description: "Everyday maths for school, work and shopping, with no sign-up.", sortOrder: 3 },
-  { slug: "education", name: "Education & Career", description: "Quizzes, jobs, scholarships and interview practice.", sortOrder: 4 },
-  { slug: "news", name: "News & Knowledge", description: "Ways to follow, understand and check the news.", sortOrder: 5 },
+  { slug: "ai", name: "Write with AI", description: "Resumes, cover letters, posts and rewrites. The AI drafts, you check and edit.", sortOrder: 1 },
+  { slug: "pdf", name: "PDFs and documents", description: "Merge, split, compress and convert PDFs without uploading them anywhere.", sortOrder: 2 },
+  { slug: "calculators", name: "Calculate and convert", description: "Marks, grades, salary, loans, discounts and units, worked out instantly.", sortOrder: 3 },
+  { slug: "education", name: "Study and careers", description: "Quizzes, interview practice, jobs and scholarships.", sortOrder: 4 },
+  { slug: "news", name: "Follow the news", description: "Summaries, fact-checks and audio for the stories you read.", sortOrder: 5 },
 ];
 
 const AI_DEFAULTS = { visitorDailyLimit: 5, readerDailyLimit: 20, creditCost: 1 };

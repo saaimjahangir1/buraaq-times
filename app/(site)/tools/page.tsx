@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getLiveTools, getPopularSlugs } from "@/lib/tools/data";
-import { MIN_TOOLS_TO_INDEX } from "@/lib/tools/catalog";
+import { MIN_TOOLS_TO_INDEX, TOOL_CATALOG } from "@/lib/tools/catalog";
 import { toCard, toolsMetadata, breadcrumbJsonLd } from "@/lib/tools/seo";
 import { jsonLdString } from "@/lib/seo";
 import ToolsDirectory from "@/components/tools/ToolsDirectory";
@@ -18,32 +18,23 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ToolsPage() {
   const [{ tools, categories }, popular] = await Promise.all([getLiveTools(), getPopularSlugs()]);
   const cards = tools.map(toCard);
-  const recent = [...tools]
-    .filter((t) => t.launchedAt)
-    .sort((a, b) => (b.launchedAt ?? "").localeCompare(a.launchedAt ?? ""))
-    .map((t) => t.slug);
+  // Categories with tools still being built, named honestly at the foot of the page.
+  const comingSoon = categories
+    .filter((c) => TOOL_CATALOG.some((d) => !d.ready && d.category === c.slug))
+    .map((c) => c.name);
 
   return (
-    <div className="mx-4 mb-16 mt-6 md:mx-8">
+    <div className="mx-4 mb-20 mt-6 md:mx-8 lg:mx-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Tools", path: "/tools" }])) }}
       />
-      <header className="max-w-3xl">
-        <span className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Buraaq Tools</span>
-        <h1 className="mt-1 font-display text-3xl font-bold text-ink dark:text-white sm:text-4xl">Explore Buraaq Tools</h1>
-        <p className="mt-3 text-base leading-relaxed text-ink/65 dark:text-white/65">
-          AI helpers for writing, study and careers, PDF tools that keep your files on your device, and calculators for everyday
-          maths, from the Buraaq Times team. Most tools are free and need no sign-up.
-        </p>
-      </header>
-
       <ToolsDirectory
         tools={cards}
         categories={categories.map((c) => ({ slug: c.slug, name: c.name, description: c.description }))}
         featured={tools.filter((t) => t.featured).map((t) => t.slug)}
         popular={popular}
-        recent={recent}
+        comingSoon={comingSoon}
       />
     </div>
   );
