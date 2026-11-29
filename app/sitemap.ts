@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { getPostsForIndexing } from "@/lib/public-data";
 import { postHref } from "@/lib/types";
 import { SITE_URL } from "@/lib/seo";
+import { getLiveTools } from "@/lib/tools/data";
+import { MIN_TOOLS_TO_INDEX } from "@/lib/tools/catalog";
 
 // Rebuilt at most every 10 minutes, so new stories appear quickly.
 export const revalidate = 600;
@@ -34,5 +36,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
-  return [...staticPages, ...postPages];
+  // Buraaq Tools: the directory, each category with tools, and each tool page,
+  // once enough tools are live (the Resume Builder is already listed above).
+  const { tools } = await getLiveTools();
+  const toolPages: MetadataRoute.Sitemap =
+    tools.length >= MIN_TOOLS_TO_INDEX
+      ? [
+          { url: `${SITE_URL}/tools`, changeFrequency: "weekly", priority: 0.7 },
+          ...Array.from(new Set(tools.map((t) => t.category.slug))).map((slug) => ({
+            url: `${SITE_URL}/tools/category/${slug}`,
+            changeFrequency: "weekly" as const,
+            priority: 0.5,
+          })),
+          ...tools
+            .filter((t) => t.href !== "/tools/resume-builder")
+            .map((t) => ({ url: `${SITE_URL}${t.href}`, changeFrequency: "monthly" as const, priority: 0.6 })),
+        ]
+      : [];
+
+  return [...staticPages, ...toolPages, ...postPages];
 }
