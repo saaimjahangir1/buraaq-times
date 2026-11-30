@@ -133,9 +133,11 @@ export default function ToolsDirectory({
                   <h2 className="font-display text-2xl font-bold tracking-[-0.01em] text-ink dark:text-white">{c.name}</h2>
                   <p className="mt-1 max-w-xl text-sm text-ink/55 dark:text-white/50">{c.description}</p>
                 </div>
-                <Link href={`/tools/category/${c.slug}`} className="focus-ring rounded-full text-sm font-medium text-signal hover:underline">
-                  {c.tools.length > 1 ? `All ${c.tools.length + (lead?.categorySlug === c.slug ? 1 : 0)} tools` : "Open the list"}
-                </Link>
+                {c.tools.length + (lead?.categorySlug === c.slug ? 1 : 0) > 1 ? (
+                  <Link href={`/tools/category/${c.slug}`} className="focus-ring rounded-full text-sm font-medium text-signal hover:underline">
+                    All {c.tools.length + (lead?.categorySlug === c.slug ? 1 : 0)} tools
+                  </Link>
+                ) : null}
               </div>
               <ToolList tools={c.tools} />
             </section>
