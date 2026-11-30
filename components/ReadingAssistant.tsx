@@ -242,7 +242,7 @@ export default function ReadingAssistant({
 
             <div
               data-lenis-prevent
-              className="max-h-72 overflow-y-auto overscroll-contain text-sm text-ink/80 [scrollbar-width:thin] dark:text-white/80"
+              className="max-h-72 overflow-y-auto overscroll-contain text-sm text-ink/80 dark:text-white/80"
             >
               {tab === "scroll" && (
                 <div className="space-y-3">

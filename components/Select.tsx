@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 
 export interface SelectOption {
@@ -28,12 +28,30 @@ export default function Select({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  // The list is as wide as its longest option; near the right edge of the
+  // screen it lines up with the right side of the field instead.
+  const [alignRight, setAlignRight] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open || !ref.current || !listRef.current) return;
+    const field = ref.current.getBoundingClientRect();
+    setAlignRight(field.left + listRef.current.offsetWidth > window.innerWidth - 12);
+  }, [open]);
 
   // When the list opens inside a scrolling panel, bring it into view.
   useEffect(() => {
     if (open) listRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
   useEffect(() => {
@@ -51,9 +69,11 @@ export default function Select({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
         className="focus-ring flex w-full items-center justify-between rounded-xl border border-black/10 bg-white/70 px-3 py-2.5 text-sm text-ink outline-none transition hover:border-black/20 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:border-white/20"
       >
-        <span className={selected ? "text-ink dark:text-white" : "text-ink/40 dark:text-white/40"}>
+        <span className={`truncate ${selected ? "text-ink dark:text-white" : "text-ink/40 dark:text-white/40"}`}>
           {selected ? selected.label : placeholder}
         </span>
         <ChevronDown size={15} className={`shrink-0 text-ink/40 transition-transform dark:text-white/40 ${open ? "rotate-180" : ""}`} />
@@ -63,7 +83,8 @@ export default function Select({
         <div
           ref={listRef}
           data-lenis-prevent
-          className="glass-strong absolute inset-x-0 top-full z-50 mt-1.5 max-h-64 overflow-y-auto overscroll-contain rounded-xl p-1.5 [scrollbar-width:thin]"
+          role="listbox"
+          className={`select-menu absolute top-full z-50 mt-1.5 max-h-72 w-max min-w-full max-w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain p-1 ${alignRight ? "right-0 origin-top-right" : "left-0 origin-top-left"}`}
         >
           {options.length === 0 && (
             <p className="px-3 py-2 text-sm text-ink/40 dark:text-white/40">No options available.</p>
@@ -72,16 +93,18 @@ export default function Select({
             <button
               key={opt.value || "__empty__"}
               type="button"
+              role="option"
+              aria-selected={opt.value === value}
               onClick={() => {
                 onChange(opt.value);
                 setOpen(false);
               }}
-              className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition hover:bg-signal/10 ${
-                opt.value === value ? "text-signal" : "text-ink/80 dark:text-white/80"
+              className={`flex w-full items-center justify-between gap-6 whitespace-nowrap rounded-[0.6rem] px-3 py-2 text-left text-sm transition-colors hover:bg-black/[0.05] focus-visible:bg-black/[0.05] focus-visible:outline-none dark:hover:bg-white/[0.07] dark:focus-visible:bg-white/[0.07] ${
+                opt.value === value ? "font-medium text-signal" : "text-ink/80 dark:text-white/80"
               }`}
             >
               {opt.label}
-              {opt.value === value && <Check size={14} />}
+              <Check size={14} className={`shrink-0 ${opt.value === value ? "" : "invisible"}`} aria-hidden="true" />
             </button>
           ))}
         </div>

@@ -550,3 +550,101 @@ html:not(.dark) .cms-warm .hover\:text-signal:hover:not(.dark .hover\:text-signa
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
+
+/* ================================================================== */
+/* Scrollbars — thin and quiet everywhere, in both themes              */
+/* ================================================================== */
+:root {
+  --sb-thumb: rgb(15 23 42 / 0.22);
+  --sb-thumb-hover: rgb(15 23 42 / 0.4);
+}
+.dark {
+  --sb-thumb: rgb(255 255 255 / 0.18);
+  --sb-thumb-hover: rgb(255 255 255 / 0.34);
+}
+.cms-warm {
+  --sb-thumb: rgb(70 52 25 / 0.25);
+  --sb-thumb-hover: rgb(70 52 25 / 0.45);
+}
+.dark .cms-warm {
+  --sb-thumb: rgb(255 240 215 / 0.16);
+  --sb-thumb-hover: rgb(255 240 215 / 0.32);
+}
+/* Firefox only: in Chrome/Edge/Safari these two properties would switch
+   off the styling below and bring back the arrow buttons. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-thumb) transparent;
+  }
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--sb-thumb);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--sb-thumb-hover);
+}
+*::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* ================================================================== */
+/* Dropdown lists (components/Select.tsx)                              */
+/* A solid sheet with a small radius, so it reads as a menu and not   */
+/* as another glass card. Sized to its longest option.                */
+/* ================================================================== */
+.select-menu {
+  border-radius: 0.85rem;
+  border: 1px solid rgb(15 23 42 / 0.1);
+  background: rgb(255 255 255 / 0.97);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.06),
+    0 14px 36px -10px rgb(15 23 42 / 0.28);
+  scrollbar-gutter: stable;
+  animation: select-menu-in 0.12s ease-out;
+}
+.dark .select-menu {
+  border-color: rgb(255 255 255 / 0.1);
+  background: rgb(24 29 40 / 0.97);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.4),
+    0 18px 44px -10px rgb(0 0 0 / 0.7);
+}
+.cms-warm .select-menu {
+  border-color: rgb(70 52 25 / 0.12);
+  background: rgb(252 249 243 / 0.98);
+  box-shadow:
+    0 1px 2px rgb(70 52 25 / 0.08),
+    0 14px 36px -10px rgb(70 52 25 / 0.32);
+}
+.dark .cms-warm .select-menu {
+  border-color: rgb(255 255 255 / 0.09);
+  background: rgb(36 31 25 / 0.98);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.4),
+    0 18px 44px -10px rgb(0 0 0 / 0.75);
+}
+@keyframes select-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .select-menu {
+    animation: none;
+  }
+}
