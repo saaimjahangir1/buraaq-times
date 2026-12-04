@@ -1,19 +1,24 @@
-// Google AdSense configuration. Everything is driven by environment variables,
-// so ads stay completely off (no script, no ads.txt, no empty boxes) until the
-// publisher ID is set — and only where it is set.
+// Google AdSense configuration.
 //
-// NEXT_PUBLIC_ vars are baked in at build time: after changing them on Vercel,
-// redeploy. Set them on Vercel only; leave them unset on the VPS so ads never
-// load on the bare IP address, which isn't an approved AdSense site.
+// The Buraaq Times publisher ID is built in, so /ads.txt, the
+// "google-adsense-account" verification tag and the AdSense code are always on
+// the site, even if no environment variable is set. Google needs all three to
+// verify the site and review it for approval.
 //
-//   NEXT_PUBLIC_ADSENSE_CLIENT          ca-pub-1234567890123456  (required)
-//   NEXT_PUBLIC_ADSENSE_SLOT_IN_ARTICLE  ad unit ID for the unit inside articles (optional)
-//   NEXT_PUBLIC_ADSENSE_SLOT_END_ARTICLE ad unit ID for the unit after articles (optional)
+// Optional environment variables (Vercel; redeploy after changing them):
+//   NEXT_PUBLIC_ADSENSE_CLIENT          ca-pub-…  overrides the built-in ID
+//   NEXT_PUBLIC_ADSENSE_SLOT_IN_ARTICLE  ad unit ID for the unit inside articles
+//   NEXT_PUBLIC_ADSENSE_SLOT_END_ARTICLE ad unit ID for the unit after articles
+//
+// Google only serves ads on sites it has approved (buraaqtimes.com), so the
+// code does nothing on the VPS's bare IP address.
+
+const BURAAQ_ADSENSE_CLIENT = "ca-pub-8076448881554498";
 
 const raw = (process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "").trim();
 
-/** "ca-pub-…" or "" when ads are off (or the value is malformed). */
-export const ADSENSE_CLIENT = /^ca-pub-\d{10,20}$/.test(raw) ? raw : "";
+/** "ca-pub-…": the environment value if it's well formed, otherwise the built-in ID. */
+export const ADSENSE_CLIENT = /^ca-pub-\d{10,20}$/.test(raw) ? raw : BURAAQ_ADSENSE_CLIENT;
 
 /** "pub-…" — the form ads.txt uses. */
 export const ADSENSE_PUBLISHER_ID = ADSENSE_CLIENT ? ADSENSE_CLIENT.replace(/^ca-/, "") : "";

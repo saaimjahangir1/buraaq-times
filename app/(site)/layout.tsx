@@ -88,7 +88,7 @@ export default async function RootLayout({
           <Footer />
         </ThemeProvider>
         {/* AdSense loads only on the public site (the CMS and proofreading desk have
-            their own layouts) and only once NEXT_PUBLIC_ADSENSE_CLIENT is set.
+            their own layouts). The publisher ID is built in (lib/ads.ts).
             Auto ads and the consent message for EU/UK readers are controlled from
             the AdSense dashboard through this one script. */}
         {/* Google Analytics: public site only (not the CMS or the desk). */}
