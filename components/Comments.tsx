@@ -205,7 +205,7 @@ function Composer({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="focus-ring flex items-center gap-1.5 rounded-full bg-signal px-4 py-1.5 text-xs font-semibold text-white transition hover:brightness-105 disabled:opacity-60 dark:text-black"
+                  className="focus-ring flex items-center gap-1.5 rounded-full bg-signal px-4 py-1.5 text-xs font-semibold text-onsignal transition hover:brightness-105 disabled:opacity-60"
                 >
                   {busy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
                   {replyingTo ? "Reply" : "Post"}
@@ -333,7 +333,7 @@ function CommentRow({
             <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <span className="font-semibold text-ink dark:text-white">{c.name}</span>
               {c.pending ? (
-                <span className="rounded-full bg-signal/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-signal">Awaiting approval</span>
+                <span className="rounded-full bg-signal/15 px-2 py-0.5 text-[11px] font-semibold text-signal">Awaiting approval</span>
               ) : (
                 <TimeAgo iso={c.createdAt} />
               )}
@@ -500,7 +500,7 @@ export default function Comments({
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h2 id="comments-heading" className="flex items-center gap-2 font-display text-lg font-bold text-ink dark:text-white">
           <MessageCircle size={18} /> Comments
-          <span className="rounded-full bg-signal px-2 py-0.5 text-xs font-bold text-white dark:text-black">{total}</span>
+          <span className="rounded-full bg-signal px-2 py-0.5 text-xs font-bold text-onsignal">{total}</span>
         </h2>
         {threads.length > 1 ? (
           <label className="flex items-center gap-1.5 rounded-full border border-black/10 px-3 py-1.5 text-xs font-semibold text-ink/70 dark:border-white/10 dark:text-white/65">

@@ -33,3 +33,14 @@ export const mono = localFont({
   display: "swap",
   adjustFontFallback: false,
 });
+
+/** IBM Plex Serif — story headlines and reading text. Regular, Italic, Bold. */
+export const serif = localFont({
+  src: [
+    { path: "./fonts/ibm-plex-serif-latin-regular.woff", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-serif-latin-italic.woff", weight: "400", style: "italic" },
+    { path: "./fonts/ibm-plex-serif-latin-bold.woff", weight: "700", style: "normal" },
+  ],
+  variable: "--font-serif",
+  display: "swap",
+});

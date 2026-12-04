@@ -8,7 +8,7 @@ import { splitList, type ResumeData } from "@/lib/resume/resume";
 // so the cursor never jumps.
 
 const fieldClass =
-  "w-full rounded-lg border border-neutral-400/30 bg-neutral-500/5 px-3 py-2 text-sm leading-relaxed outline-none transition placeholder:text-neutral-500 focus:border-[#F6A700] focus:ring-2 focus:ring-[#F6A700]/30";
+  "w-full rounded-lg border border-neutral-400/30 bg-neutral-500/5 px-3 py-2 text-sm leading-relaxed outline-none transition placeholder:text-neutral-500 focus:border-signal focus:ring-2 focus:ring-signal/30";
 
 function skillsToText(skills: ResumeData["skills"]): string {
   return skills.map((g) => (g.category ? `${g.category}: ${g.items.join(", ")}` : g.items.join(", "))).join("\n");

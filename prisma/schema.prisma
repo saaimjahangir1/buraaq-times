@@ -370,6 +370,76 @@ model AppSetting {
   updatedAt DateTime @updatedAt
 }
 
+// ---------------------------------------------------------------------------
+// Buraaq Tools. Each tool's working interface lives in code
+// (lib/tools/catalog.ts); these rows hold what admins change in CMS → Tools.
+// An empty (null) field means "use the default from the code".
+
+model ToolCategory {
+  slug        String   @id
+  name        String?
+  description String?
+  sortOrder   Int?
+  updatedAt   DateTime @updatedAt
+}
+
+// access: "FREE" | "PREMIUM"
+model Tool {
+  slug              String    @id
+  enabled           Boolean?
+  featured          Boolean?
+  sortOrder         Int?
+  access            String?
+  categorySlug      String?
+  name              String?
+  description       String?
+  intro             String?
+  // One step / feature per line.
+  instructions      String?
+  features          String?
+  // [{ "q": "...", "a": "..." }]
+  faqsJson          String?
+  seoTitle          String?
+  seoDescription    String?
+  // AI tools: model, extra prompt instructions, daily allowances, credit cost.
+  aiModel           String?
+  aiPrompt          String?
+  visitorDailyLimit Int?
+  readerDailyLimit  Int?
+  creditCost        Int?
+  // First time it was switched on (drives "Recently added").
+  launchedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+// One row per tool run that used the server (AI tools): who ran it, the model,
+// tokens, cost and whether it worked. Daily allowances are counted from here.
+model ToolUsage {
+  id           String   @id @default(cuid())
+  toolSlug     String
+  userId       String?
+  visitorId    String?
+  ipHash       String?
+  provider     String?
+  model        String?
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  // Cost in millionths of a US dollar (from the model prices set in CMS → Tools).
+  costMicroUsd Int      @default(0)
+  credits      Int      @default(0)
+  ok           Boolean  @default(true)
+  error        String?
+  durationMs   Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([toolSlug, createdAt])
+  @@index([visitorId, toolSlug, createdAt])
+  @@index([ipHash, toolSlug, createdAt])
+  @@index([userId, toolSlug, createdAt])
+  @@index([createdAt])
+}
+
 // Browsers/devices that turned on "Notify me about new stories" (web push).
 model PushSubscription {
   id            String    @id @default(cuid())

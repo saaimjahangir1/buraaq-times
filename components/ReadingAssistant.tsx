@@ -230,7 +230,7 @@ export default function ReadingAssistant({
                   onClick={() => setTab(t.id)}
                   className={`focus-ring flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-medium transition ${
                     tab === t.id
-                      ? "bg-signal text-white"
+                      ? "bg-signal text-onsignal"
                       : "bg-black/[0.04] text-ink/60 hover:bg-black/[0.08] dark:bg-white/[0.06] dark:text-white/60"
                   }`}
                 >
@@ -242,7 +242,7 @@ export default function ReadingAssistant({
 
             <div
               data-lenis-prevent
-              className="max-h-72 overflow-y-auto overscroll-contain text-sm text-ink/80 [scrollbar-width:thin] dark:text-white/80"
+              className="max-h-72 overflow-y-auto overscroll-contain text-sm text-ink/80 dark:text-white/80"
             >
               {tab === "scroll" && (
                 <div className="space-y-3">
@@ -251,7 +251,7 @@ export default function ReadingAssistant({
                   </p>
                   <button
                     onClick={() => setScrolling((s) => !s)}
-                    className="focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-signal py-2 font-semibold text-white"
+                    className="focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-signal py-2 font-semibold text-onsignal"
                   >
                     {scrolling ? <PauseCircle size={16} /> : <PlayCircle size={16} />}
                     {scrolling ? "Pause" : "Start Auto Scroll"}
@@ -279,7 +279,7 @@ export default function ReadingAssistant({
                     onClick={() => setPrefs({ ...prefs, focus: !prefs.focus })}
                     className={`focus-ring flex w-full items-center justify-center gap-2 rounded-full py-2 font-semibold transition ${
                       prefs.focus
-                        ? "bg-signal text-white"
+                        ? "bg-signal text-onsignal"
                         : "bg-black/[0.06] text-ink dark:bg-white/10 dark:text-white"
                     }`}
                   >
@@ -311,7 +311,7 @@ export default function ReadingAssistant({
                         onClick={() => setSummaryMode(m)}
                         className={`focus-ring rounded-full px-2.5 py-1 text-[11px] font-medium capitalize transition ${
                           summaryMode === m
-                            ? "bg-signal text-white"
+                            ? "bg-signal text-onsignal"
                             : "bg-black/[0.04] text-ink/60 dark:bg-white/[0.06] dark:text-white/60"
                         }`}
                       >
@@ -350,7 +350,7 @@ export default function ReadingAssistant({
                   </p>
                   <button
                     onClick={toggleListen}
-                    className="focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-signal py-2 font-semibold text-white"
+                    className="focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-signal py-2 font-semibold text-onsignal"
                   >
                     {speaking ? <PauseCircle size={16} /> : <Volume2 size={16} />}
                     {speaking ? "Stop" : "Play"}
@@ -426,7 +426,7 @@ export default function ReadingAssistant({
                     onClick={() => setPrefs({ ...prefs, highlightMode: !prefs.highlightMode })}
                     className={`focus-ring flex w-full items-center justify-center gap-2 rounded-full py-2 text-sm font-semibold transition ${
                       prefs.highlightMode
-                        ? "bg-signal text-white"
+                        ? "bg-signal text-onsignal"
                         : "bg-black/[0.06] text-ink dark:bg-white/10 dark:text-white"
                     }`}
                   >
@@ -443,7 +443,7 @@ export default function ReadingAssistant({
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label="Reading assistant"
-        className="lg-droplet focus-ring flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-signal to-cyanDeep text-white transition hover:scale-105"
+        className="lg-droplet focus-ring flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-signal to-cyanDeep text-onsignal transition hover:scale-105"
       >
         <Sparkles size={20} />
       </button>

@@ -2,156 +2,121 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef } from "react";
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowUpRight, Clock } from "lucide-react";
 import { Post, postHref } from "@/lib/types";
-import BrandMark from "@/components/BrandMark";
 
+// The lead story. Three layers give it depth: the photo, a soft light, and
+// the glass caption. Moving the pointer shifts them by different amounts
+// (the photo away from the pointer, the caption toward it), and scrolling
+// lets the photo drift a little slower than the page.
 export default function Hero({ post }: { post: Post }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const imageWrapRef = useRef<HTMLDivElement>(null);
-  const badgeRef = useRef<HTMLDivElement>(null);
-  const headlineRef = useRef<HTMLHeadingElement>(null);
-  const summaryRef = useRef<HTMLParagraphElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
 
-  const mx = useMotionValue(0.5);
-  const my = useMotionValue(0.5);
-  const glowX = useSpring(useTransform(mx, [0, 1], ["10%", "90%"]), {
-    stiffness: 60,
-    damping: 20,
-  });
-  const glowY = useSpring(useTransform(my, [0, 1], ["10%", "90%"]), {
-    stiffness: 60,
-    damping: 20,
-  });
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 70, damping: 18 });
+  const sy = useSpring(my, { stiffness: 70, damping: 18 });
+  const photoX = useTransform(sx, (v) => v * -14);
+  const photoY = useTransform(sy, (v) => v * -10);
+  const capX = useTransform(sx, (v) => v * 8);
+  const capY = useTransform(sy, (v) => v * 6);
+  const capRotY = useTransform(sx, (v) => v * 2.2);
+  const capRotX = useTransform(sy, (v) => v * -2.2);
+  const lightX = useTransform(sx, (v) => `${50 + v * 40}%`);
+  const lightY = useTransform(sy, (v) => `${40 + v * 40}%`);
+  const light = useTransform([lightX, lightY], ([x, y]) => `radial-gradient(520px circle at ${x} ${y}, rgb(242 181 58 / 0.16), transparent 70%)`);
 
-  const handleMove = (e: React.MouseEvent) => {
-    const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return;
-    mx.set((e.clientX - rect.left) / rect.width);
-    my.set((e.clientY - rect.top) / rect.height);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const drift = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "10%"]);
+
+  const onMove = (e: React.PointerEvent) => {
+    if (reduce || e.pointerType !== "mouse") return;
+    const r = ref.current?.getBoundingClientRect();
+    if (!r) return;
+    mx.set(((e.clientX - r.left) / r.width - 0.5) * 2);
+    my.set(((e.clientY - r.top) / r.height - 0.5) * 2);
+  };
+  const onLeave = () => {
+    mx.set(0);
+    my.set(0);
   };
 
-  // GSAP entrance timeline + scroll-driven parallax on the hero image.
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      gsap
-        .timeline({ defaults: { ease: "power3.out" } })
-        .fromTo(badgeRef.current, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5 })
-        .fromTo(
-          headlineRef.current,
-          { opacity: 0, y: 28 },
-          { opacity: 1, y: 0, duration: 0.7 },
-          "-=0.3"
-        )
-        .fromTo(
-          summaryRef.current,
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.6 },
-          "-=0.4"
-        )
-        .fromTo(ctaRef.current, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5 }, "-=0.35");
-
-      if (imageWrapRef.current && ref.current) {
-        gsap.to(imageWrapRef.current, {
-          yPercent: 12,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ref.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
-    }, ref);
-
-    return () => ctx.revert();
-  }, [post.slug]);
+  const enter = (delay: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] },
+        };
 
   return (
     <section
       ref={ref}
-      onMouseMove={handleMove}
-      className="relative mx-4 overflow-hidden rounded-glass md:mx-8"
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className="group relative isolate h-full min-h-[520px] overflow-hidden rounded-[1.75rem] bg-navy [perspective:1200px] sm:min-h-[560px]"
     >
-      {/* Ambient aurora */}
-      <div className="aurora">
-        <div className="aurora-blob left-0 top-0 h-96 w-96 bg-signal" />
-        <div
-          className="aurora-blob right-0 bottom-0 h-96 w-96 bg-cyan"
-          style={{ animationDelay: "4s" }}
-        />
-      </div>
-
-      {/* The card sits in normal flow (not absolutely positioned), so a long headline or
-          summary makes the hero taller instead of spilling out over the logo. From tablet
-          size up, the invisible 16:9 spacer keeps the wide shape as a minimum. */}
-      <div className="relative grid min-h-[520px] w-full grid-cols-1 md:min-h-[420px]">
-        <div aria-hidden="true" className="col-start-1 row-start-1 hidden w-full self-start md:block md:aspect-video" />
-        <div ref={imageWrapRef} className="absolute inset-0 scale-110">
-          <Image src={post.image} alt="" fill priority className="object-cover" sizes="100vw" />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
-        <div className="absolute left-4 top-4 z-10 md:left-6 md:top-6">
-          <BrandMark idle={false} className="aspect-[423/125] h-8 md:h-10 [filter:brightness(0)_invert(1)] drop-shadow-md" />
-        </div>
-
-        {/* mouse-follow lighting */}
+      {/* Photo: the outer layer drifts with scroll, the inner one with the pointer */}
+      <motion.div className="absolute -inset-6" style={{ y: drift }}>
         <motion.div
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            background: `radial-gradient(600px circle at ${glowX} ${glowY}, rgba(47,107,255,0.35), transparent 70%)`,
-          }}
-        />
+          className="absolute inset-0"
+          style={{ x: photoX, y: photoY }}
+          initial={reduce ? false : { scale: 1.12, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <Image src={post.image} alt="" fill priority className="object-cover" sizes="(max-width: 1024px) 100vw, 66vw" />
+        </motion.div>
+      </motion.div>
 
-        <div className="relative col-start-1 row-start-1 flex flex-col justify-end px-4 pb-4 pt-20 sm:px-6 sm:pb-6 md:p-12 md:pt-24">
-          <div className="glass-media mx-auto max-w-2xl rounded-glass p-6 text-center md:p-8">
-            <div
-              ref={badgeRef}
-              className="mb-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 font-mono text-xs uppercase tracking-wider text-white/80 sm:tracking-widest"
+      {/* Shade so white text always reads, and a warm light that follows the pointer */}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#060C18]/90 via-[#060C18]/35 to-[#060C18]/5" />
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+        style={{ background: light }}
+      />
+
+      {/* Caption */}
+      <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5 md:p-7">
+        <motion.div
+          style={{ x: capX, y: capY, rotateX: capRotX, rotateY: capRotY, transformStyle: "preserve-3d" }}
+          className="glass-media max-w-2xl rounded-[1.4rem] p-5 sm:p-7"
+        >
+          <motion.div {...enter(0.25)} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-white/75">
+            <span className="rounded-full bg-gold px-2.5 py-1 font-display text-xs font-bold text-[#0B1A33]">{post.category}</span>
+            <span>{post.date}</span>
+            <span className="flex items-center gap-1">
+              <Clock size={12} aria-hidden="true" /> {post.readTime}
+            </span>
+          </motion.div>
+          <motion.h1 {...enter(0.38)} className="headline mt-3 text-[1.65rem] leading-[1.12] text-white sm:text-4xl lg:text-[2.6rem]">
+            <Link href={postHref(post)} target="_blank" rel="noopener noreferrer" className="focus-ring rounded">
+              <span className="headline-link">{post.title}</span>
+            </Link>
+          </motion.h1>
+          <motion.p {...enter(0.5)} className="mt-3 line-clamp-3 font-serif text-[0.98rem] leading-relaxed text-white/80 sm:text-[1.05rem]">
+            {post.summary}
+          </motion.p>
+          <motion.div {...enter(0.6)} className="mt-5 flex items-center justify-between gap-3">
+            <span className="min-w-0 truncate text-sm text-white/70">
+              By <span className="font-medium text-white">{post.author}</span>
+            </span>
+            <Link
+              href={postHref(post)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="lg-droplet focus-ring group/btn flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0B1A33] transition hover:bg-gold"
             >
-              <span className="rounded-full bg-signal px-3 py-1 font-semibold text-white">
-                {post.category}
-              </span>
-              <span className="whitespace-nowrap">{post.date}</span>
-              <span className="flex items-center gap-1 whitespace-nowrap">
-                <Clock size={12} /> {post.readTime}
-              </span>
-            </div>
-            <h1
-              ref={headlineRef}
-              className="font-display text-2xl font-bold leading-tight text-white md:text-4xl"
-            >
-              {post.title}
-            </h1>
-            <p ref={summaryRef} className="mt-3 line-clamp-4 text-sm text-white/80 sm:line-clamp-5 md:line-clamp-none md:text-base">
-              {post.summary}
-            </p>
-            <div ref={ctaRef} className="mt-5 flex items-center justify-between gap-3">
-              <span className="min-w-0 text-left text-sm text-white/70">
-                By <span className="font-medium text-white">{post.author}</span>
-              </span>
-              <Link
-                href={postHref(post)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="lg-droplet focus-ring group flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:bg-white/90"
-              >
-                Read More
-                <ArrowUpRight
-                  size={15}
-                  className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </Link>
-            </div>
-          </div>
-        </div>
+              Read the story
+              <ArrowUpRight size={15} aria-hidden="true" className="transition group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
+            </Link>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );

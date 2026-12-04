@@ -44,13 +44,13 @@ const ACCENTS = [
 /* ------------------------------------------------------------------ */
 
 const fieldClass =
-  "w-full rounded-lg border border-neutral-400/30 bg-neutral-500/5 px-3 py-2.5 text-[0.95rem] outline-none transition placeholder:text-neutral-500 focus:border-[#F6A700] focus:ring-2 focus:ring-[#F6A700]/30";
+  "w-full rounded-lg border border-neutral-400/30 bg-neutral-500/5 px-3 py-2.5 text-[0.95rem] outline-none transition placeholder:text-neutral-500 focus:border-signal focus:ring-2 focus:ring-signal/30";
 
 const primaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-[#F6A700] px-6 py-2.5 text-sm font-bold text-black transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6A700] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-signal px-6 py-2.5 text-sm font-bold text-onsignal transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
 
 const secondaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-full border border-neutral-400/40 px-5 py-2.5 text-sm font-semibold transition hover:border-[#F6A700] hover:text-[#F6A700] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6A700] disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-full border border-neutral-400/40 px-5 py-2.5 text-sm font-semibold transition hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal disabled:cursor-not-allowed disabled:opacity-60";
 
 function Field({
   label,
@@ -108,7 +108,7 @@ function AddButton({ onClick, children, disabled }: { onClick: () => void; child
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="w-full rounded-2xl border border-dashed border-neutral-400/40 py-3 text-sm font-semibold transition hover:border-[#F6A700] hover:text-[#F6A700] disabled:cursor-not-allowed disabled:opacity-50"
+      className="w-full rounded-2xl border border-dashed border-neutral-400/40 py-3 text-sm font-semibold transition hover:border-signal hover:text-signal disabled:cursor-not-allowed disabled:opacity-50"
     >
       {children}
     </button>
@@ -383,8 +383,8 @@ export default function ResumeBuilder() {
               aria-label={a.name}
               title={a.name}
               onClick={() => setAccent(a.value)}
-              className={`h-7 w-7 rounded-full border-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6A700] focus-visible:ring-offset-2 ${
-                accent === a.value ? "scale-110 border-[#F6A700]" : "border-transparent"
+              className={`h-7 w-7 rounded-full border-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 ${
+                accent === a.value ? "scale-110 border-signal" : "border-transparent"
               }`}
               style={{ backgroundColor: a.value }}
             />
@@ -436,8 +436,8 @@ export default function ResumeBuilder() {
               >
                 <span
                   className={`block h-1.5 rounded-full transition-colors ${
-                    state === "todo" ? "bg-neutral-400/25" : "bg-[#F6A700]"
-                  } group-focus-visible:ring-2 group-focus-visible:ring-[#F6A700]/50`}
+                    state === "todo" ? "bg-neutral-400/25" : "bg-signal"
+                  } group-focus-visible:ring-2 group-focus-visible:ring-signal/50`}
                 />
                 <span
                   className={`mt-2 hidden text-xs font-semibold sm:block ${state === "current" ? "" : "opacity-55"}`}
@@ -585,7 +585,7 @@ export default function ResumeBuilder() {
               <label className="flex items-center gap-2.5 self-end pb-2.5 text-sm font-semibold">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 accent-[#F6A700]"
+                  className="h-4 w-4 accent-signal"
                   checked={exp.current}
                   onChange={(e) => set("experience", patchAt(input.experience, i, { current: e.target.checked }))}
                 />

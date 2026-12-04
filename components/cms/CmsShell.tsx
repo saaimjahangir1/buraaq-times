@@ -22,6 +22,7 @@ import {
   UserCircle,
   Users,
   X,
+  Wrench,
 } from "lucide-react";
 import { Role, roleLabel, AccessState } from "@/lib/auth-shared";
 import RequestAccess from "@/components/account/RequestAccess";
@@ -55,6 +56,7 @@ const NAV: NavItem[] = [
   { href: "/cms/categories", label: "Categories", icon: <FolderTree size={15} />, roles: ["ADMIN"], more: true },
   { href: "/cms/newsletter", label: "Newsletter", icon: <Mail size={15} />, roles: ["ADMIN"], more: true },
   { href: "/cms/resumes", label: "Resumes", icon: <FileText size={15} />, roles: ["ADMIN"], more: true },
+  { href: "/cms/tools", label: "Buraaq Tools", icon: <Wrench size={15} />, roles: ["ADMIN"], more: true },
 ];
 
 // Shared pill look.

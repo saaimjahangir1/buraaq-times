@@ -65,9 +65,9 @@ export default function TwoFactorLoginSetup({
   };
 
   return (
-    <div className="glass-strong rounded-glass p-8">
+    <div className="glass-strong rounded-[1.75rem] p-7 sm:p-9">
       <ShieldCheck size={28} className="text-signal" />
-      <h1 className="mt-4 font-display text-2xl font-bold text-white">Set up two-factor sign-in</h1>
+      <h1 className="headline mt-4 text-[1.75rem] leading-tight text-white">Set up two-factor sign-in</h1>
       <p className="mt-2 text-sm text-white/50">
         Every Buraaq Times account now needs a code from an authenticator app when signing in. It takes a minute:
       </p>
@@ -103,13 +103,13 @@ export default function TwoFactorLoginSetup({
           onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
           placeholder="000000"
           aria-label="6-digit code"
-          className="focus-ring w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center font-mono text-lg tracking-[0.5em] text-white outline-none"
+          className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3.5 text-center font-mono text-xl tracking-[0.5em] text-white outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/25"
         />
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        {error && <p className="rounded-xl bg-[#FF4D5E]/10 px-3.5 py-2.5 text-sm text-[#FF8A95]">{error}</p>}
         <button
           type="submit"
           disabled={loading || code.length !== 6 || !secret}
-          className="focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-signal to-cyanDeep py-3 text-sm font-semibold text-white shadow-glow transition disabled:opacity-60"
+          className="lg-droplet focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-signal py-3.5 text-sm font-bold text-onsignal transition hover:brightness-105 disabled:opacity-60"
         >
           {loading ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
           Turn on and sign in

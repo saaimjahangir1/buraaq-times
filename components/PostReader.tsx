@@ -23,8 +23,7 @@ import FurtherReading from "./FurtherReading";
 import AdSlot from "./ads/AdSlot";
 import { AD_SLOTS } from "@/lib/ads";
 import PostCard from "./PostCard";
-import Reveal from "./Reveal";
-import BrandMark from "@/components/BrandMark";
+import SectionHeading from "./SectionHeading";
 
 export interface ReaderPrefs {
   fontSize: number;
@@ -67,7 +66,7 @@ export default function PostReader({
     fontSize: 18,
     lineHeight: 1.8,
     width: 68,
-    font: "body",
+    font: "serif",
     focus: false,
     highlightMode: false,
   });
@@ -189,47 +188,54 @@ export default function PostReader({
       <ProgressBar />
       <ReadingAssistant post={{ title: post.title, body: post.body }} prefs={prefs} setPrefs={setPrefs} />
 
-      {/* Hero */}
-      <div className="relative mx-4 h-[70vh] min-h-[560px] overflow-hidden rounded-glass md:mx-8">
-        <Image src={post.image} alt="" fill priority className="object-cover" sizes="100vw" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10" />
-        <div className="absolute left-4 top-4 z-10 md:left-6 md:top-6">
-          <BrandMark idle={false} className="aspect-[423/125] h-8 md:h-10 [filter:brightness(0)_invert(1)] drop-shadow-md" />
+      {/* Headline, standfirst and byline, then the photo: the newspaper order. */}
+      <header className="mx-4 md:mx-8">
+        <div className="mx-auto max-w-[54rem]">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-ink/55 dark:text-white/50">
+            <Link href="/" className="focus-ring rounded hover:text-ink dark:hover:text-white">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link href={post.type === "news" ? "/news" : "/articles"} className="focus-ring rounded hover:text-ink dark:hover:text-white">
+              {post.type === "news" ? "News" : "Articles"}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link
+              href={`/${post.type === "news" ? "news" : "articles"}?category=${post.category.toLowerCase()}`}
+              className="focus-ring rounded font-semibold text-signal"
+            >
+              {post.category}
+            </Link>
+          </nav>
+          <h1 className="headline mt-4 text-[2rem] leading-[1.1] text-ink dark:text-white sm:text-[2.6rem] lg:text-[3.1rem]">{post.title}</h1>
+          {post.summary ? (
+            <p className="mt-4 font-serif text-[1.15rem] leading-relaxed text-ink/70 dark:text-white/65 sm:text-[1.3rem]">{post.summary}</p>
+          ) : null}
         </div>
-        <div className="absolute inset-x-0 bottom-0 p-6 text-center md:p-10">
-          <span className="mb-3 inline-block rounded-full bg-signal px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wide text-white">
-            {post.category}
-          </span>
-          <h1 className="mx-auto max-w-3xl font-display text-2xl font-bold leading-tight text-white md:text-4xl">
-            {post.title}
-          </h1>
-        </div>
-      </div>
+      </header>
 
-      {/* Meta bar */}
-      <div className="glass-strong mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-glass p-4 md:mx-8">
+      {/* Byline and actions */}
+      <div className="mx-4 mt-6 md:mx-8">
+      <div className="mx-auto flex max-w-[54rem] flex-wrap items-center justify-between gap-4 border-y border-ink/10 py-4 dark:border-white/10">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-signal to-cyanDeep font-display text-sm font-bold text-white">
-            {post.author.split(" ").map((n) => n[0]).join("")}
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy font-display text-sm font-bold text-gold ring-2 ring-gold/40">
+            {post.author.split(" ").map((n) => n[0]).join("").slice(0, 2)}
           </div>
           <div className="text-sm">
             <p className="font-semibold text-ink dark:text-white">{post.author}</p>
-            <p className="text-ink/50 dark:text-white/50">{post.authorRole}</p>
+            <p className="flex flex-wrap items-center gap-x-3 text-ink/55 dark:text-white/50">
+              <span>{post.authorRole}</span>
+              <span>{post.updated ? `Updated ${post.updated}` : post.date}</span>
+              <span className="flex items-center gap-1">
+                <Clock size={12} aria-hidden="true" /> {post.readTime}
+              </span>
+            </p>
           </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-ink/50 dark:text-white/50">
-          <span>Published {post.date}</span>
-          {post.updated && <span>Updated {post.updated}</span>}
-          <span className="flex items-center gap-1">
-            <Clock size={12} /> {post.readTime}
-          </span>
         </div>
         <div className="relative flex items-center gap-2">
           <button
             onClick={() => toggleReaction("LIKE")}
             disabled={pendingReaction === "LIKE"}
             className={`glass-pill focus-ring flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition hover:scale-[1.03] disabled:opacity-60 disabled:hover:scale-100 ${
-              liked ? "!border-signal !bg-signal text-white shadow-glow" : "text-ink/70 dark:text-white/70"
+              liked ? "!border-signal !bg-signal text-onsignal" : "text-ink/70 dark:text-white/70"
             }`}
           >
             <Heart size={15} fill={liked ? "currentColor" : "none"} /> Like{likeCount > 0 ? ` (${likeCount})` : ""}
@@ -238,7 +244,7 @@ export default function PostReader({
             onClick={() => toggleReaction("SAVE")}
             disabled={pendingReaction === "SAVE"}
             className={`glass-pill focus-ring flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition hover:scale-[1.03] disabled:opacity-60 disabled:hover:scale-100 ${
-              saved ? "!border-signal !bg-signal text-white shadow-glow" : "text-ink/70 dark:text-white/70"
+              saved ? "!border-signal !bg-signal text-onsignal" : "text-ink/70 dark:text-white/70"
             }`}
           >
             <Bookmark size={15} fill={saved ? "currentColor" : "none"} /> Save{saveCount > 0 ? ` (${saveCount})` : ""}
@@ -331,14 +337,21 @@ export default function PostReader({
         </div>
       </div>
 
+      </div>
+
+      {/* Photo */}
+      <figure className="mx-4 mt-8 md:mx-8">
+        <div className="relative mx-auto aspect-video max-w-[72rem] overflow-hidden rounded-[1.75rem] bg-ink/5 dark:bg-white/5">
+          <Image src={post.image} alt="" fill priority className="object-cover" sizes="(max-width: 1200px) 100vw, 1150px" />
+        </div>
+      </figure>
+
       {/* Body + TOC */}
-      <div className="mx-4 mt-8 grid grid-cols-1 gap-8 md:mx-8 lg:grid-cols-[220px_1fr]">
+      <div className="mx-4 mt-10 grid grid-cols-1 gap-10 md:mx-8 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_240px]">
         {!prefs.focus && (
           <aside className="hidden lg:block">
-            <div className="glass-strong sticky top-28 rounded-glass p-4">
-              <p className="mb-3 font-mono text-xs uppercase tracking-widest text-ink/50 dark:text-white/40">
-                On this page
-              </p>
+            <div className="sticky top-28 border-l-2 border-gold/50 pl-4">
+              <p className="mb-3 font-display text-sm font-bold text-ink dark:text-white">On this page</p>
               <ul className="space-y-2 text-sm">
                 {post.body.slice(0, 8).map((p, i) => (
                   <li key={i}>
@@ -355,14 +368,11 @@ export default function PostReader({
           </aside>
         )}
 
-        <div className={prefs.focus ? "mx-auto" : ""} style={{ maxWidth: `${prefs.width}ch` }}>
+        <div className="mx-auto w-full" style={{ maxWidth: `${prefs.width}ch` }}>
           <div
             className={`${fontClass} ${prefs.highlightMode ? "selection:bg-signal/30" : ""} space-y-5 text-ink/85 dark:text-white/80`}
             style={{ fontSize: prefs.fontSize, lineHeight: prefs.lineHeight }}
           >
-            <p className="font-display text-lg font-medium text-ink dark:text-white">
-              {post.summary}
-            </p>
             {post.body.map((p, i) => (
               <div id={`section-${i}`} key={i} className="scroll-mt-28">
                 <ParagraphWithVocab text={p} />
@@ -403,10 +413,8 @@ export default function PostReader({
               >
                 <ChevronLeft size={18} className="text-signal" />
                 <div>
-                  <p className="font-mono text-[10px] uppercase text-ink/40 dark:text-white/40">
-                    Previous
-                  </p>
-                  <p className="line-clamp-1 text-sm font-medium text-ink group-hover:text-signal dark:text-white">
+                  <p className="text-xs font-semibold text-ink/50 dark:text-white/45">Previous</p>
+                  <p className="headline line-clamp-2 text-[0.95rem] text-ink dark:text-white">
                     {prev.title}
                   </p>
                 </div>
@@ -420,8 +428,8 @@ export default function PostReader({
                 className="glass focus-ring group flex items-center justify-end gap-2 rounded-glass p-4 text-right"
               >
                 <div>
-                  <p className="font-mono text-[10px] uppercase text-ink/40 dark:text-white/40">Next</p>
-                  <p className="line-clamp-1 text-sm font-medium text-ink group-hover:text-signal dark:text-white">
+                  <p className="text-xs font-semibold text-ink/50 dark:text-white/45">Next</p>
+                  <p className="headline line-clamp-2 text-[0.95rem] text-ink dark:text-white">
                     {next.title}
                   </p>
                 </div>
@@ -442,16 +450,10 @@ export default function PostReader({
       {/* Related */}
       {!prefs.focus && related.length > 0 && (
         <section className="mx-4 mt-16 mb-16 md:mx-8">
-          <Reveal>
-            <p className="mb-6 font-display text-xl font-bold text-ink dark:text-white">
-              Related {post.type === "news" ? "News" : "Articles"}
-            </p>
-          </Reveal>
+          <SectionHeading title={post.type === "news" ? "More news like this" : "More articles like this"} />
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((p, i) => (
-              <Reveal key={p.slug} delay={i * 0.05}>
-                <PostCard post={p} />
-              </Reveal>
+            {related.map((p) => (
+              <PostCard key={p.slug} post={p} />
             ))}
           </div>
         </section>

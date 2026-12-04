@@ -22,6 +22,12 @@ const nextConfig = {
   poweredByHeader: false,
   // Never publish browser source maps (they'd expose the original source code).
   productionBrowserSourceMaps: false,
+  async redirects() {
+    return [
+      // The brief's name for the Resume Builder; the tool keeps its original address.
+      { source: "/tools/ai-resume-builder", destination: "/tools/resume-builder", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

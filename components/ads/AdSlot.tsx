@@ -54,7 +54,7 @@ export default function AdSlot({
       aria-label="Advertisement"
       className={`ad-slot my-8 ${className}`}
     >
-      <p className="mb-1.5 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-ink/35 dark:text-white/35">
+      <p className="mb-1.5 text-center text-[11px] text-ink/40 dark:text-white/35">
         Advertisement
       </p>
       <div className="overflow-hidden rounded-2xl" style={{ minHeight }}>

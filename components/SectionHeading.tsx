@@ -2,31 +2,35 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 export default function SectionHeading({
-  eyebrow,
   title,
+  description,
   viewAllHref,
+  viewAllLabel = "See all",
+  as: Tag = "h2",
 }: {
-  eyebrow: string;
   title: string;
+  description?: string;
   viewAllHref?: string;
+  viewAllLabel?: string;
+  as?: "h2" | "h3";
 }) {
   return (
-    <div className="mb-6 flex items-end justify-between">
-      <div>
-        <span className="font-mono text-xs uppercase tracking-[0.2em] text-signal">
-          {eyebrow}
-        </span>
-        <h2 className="font-display text-2xl font-bold text-ink dark:text-white">{title}</h2>
+    <div className="mb-5 flex items-end justify-between gap-4 border-b border-ink/10 pb-3 dark:border-white/10">
+      <div className="min-w-0">
+        <Tag className="section-bar font-display text-[1.35rem] font-extrabold tracking-[-0.015em] text-ink dark:text-white sm:text-2xl">
+          {title}
+        </Tag>
+        {description ? <p className="mt-1 text-sm text-ink/55 dark:text-white/50">{description}</p> : null}
       </div>
-      {viewAllHref && (
+      {viewAllHref ? (
         <Link
           href={viewAllHref}
-          className="focus-ring group flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium text-signal transition hover:bg-signal/10"
+          className="focus-ring group flex shrink-0 items-center gap-1 rounded-full px-1 py-1 text-sm font-semibold text-signal"
         >
-          View All
-          <ArrowRight size={14} className="transition group-hover:translate-x-0.5" />
+          {viewAllLabel}
+          <ArrowRight size={14} aria-hidden="true" className="transition group-hover:translate-x-0.5" />
         </Link>
-      )}
+      ) : null}
     </div>
   );
 }
