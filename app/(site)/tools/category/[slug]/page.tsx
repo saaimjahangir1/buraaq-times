@@ -35,7 +35,7 @@ export default async function ToolCategoryPage({ params }: { params: { slug: str
   const { category, tools } = data;
 
   return (
-    <div className="mx-4 mb-16 mt-6 md:mx-8">
+    <div className="mx-4 mb-16 md:mx-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -48,16 +48,14 @@ export default async function ToolCategoryPage({ params }: { params: { slug: str
           ),
         }}
       />
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-ink/55 dark:text-white/50">
-        <Link href="/" className="focus-ring rounded hover:text-signal">Home</Link>
-        <ChevronRight size={12} aria-hidden="true" />
-        <Link href="/tools" className="focus-ring rounded hover:text-signal">Tools</Link>
-        <ChevronRight size={12} aria-hidden="true" />
-        <span aria-current="page" className="text-ink/80 dark:text-white/80">{category.name}</span>
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-ink/55 dark:text-white/50">
+        <Link href="/" className="focus-ring rounded hover:text-ink dark:hover:text-white">Home</Link>
+        <ChevronRight size={13} aria-hidden="true" />
+        <Link href="/tools" className="focus-ring rounded font-semibold text-signal">Tools</Link>
       </nav>
-      <header className="mt-4 max-w-3xl">
-        <h1 className="font-display text-4xl font-extrabold tracking-[-0.03em] text-ink dark:text-white sm:text-5xl">{category.name}</h1>
-        <p className="mt-3 text-base leading-relaxed text-ink/65 dark:text-white/65">{category.description}</p>
+      <header className="mt-4 border-b border-ink/10 pb-6 dark:border-white/10">
+        <h1 className="font-display text-[2.4rem] font-extrabold leading-none tracking-[-0.03em] text-ink dark:text-white sm:text-5xl">{category.name}</h1>
+        <p className="mt-3 max-w-2xl font-serif text-[1.05rem] leading-relaxed text-ink/65 dark:text-white/60">{category.description}</p>
       </header>
       <div className="mt-8">
         <ToolList tools={tools.map(toCard)} />

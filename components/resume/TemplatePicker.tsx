@@ -28,8 +28,8 @@ export default function TemplatePicker({
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(t.id)}
-            className={`group overflow-hidden rounded-2xl border-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6A700] focus-visible:ring-offset-2 ${
-              selected ? "border-[#F6A700] shadow-[0_8px_24px_-10px_rgba(246,167,0,0.6)]" : "border-neutral-400/25 hover:border-neutral-400/60"
+            className={`group overflow-hidden rounded-2xl border-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 ${
+              selected ? "border-signal shadow-[0_8px_24px_-10px_rgb(var(--gold)/0.6)]" : "border-neutral-400/25 hover:border-neutral-400/60"
             }`}
           >
             <div className="pointer-events-none bg-white" aria-hidden="true">
@@ -38,7 +38,7 @@ export default function TemplatePicker({
             <div className="border-t border-neutral-400/20 px-3 py-2">
               <p className="flex items-center justify-between gap-2 text-sm font-bold">
                 {t.name}
-                {selected ? <span className="rounded-full bg-[#F6A700] px-2 py-0.5 text-[10px] font-bold text-black">Selected</span> : null}
+                {selected ? <span className="rounded-full bg-signal px-2 py-0.5 text-[10px] font-bold text-onsignal">Selected</span> : null}
               </p>
               <p className="text-[11px] leading-snug opacity-60">{t.description}</p>
             </div>

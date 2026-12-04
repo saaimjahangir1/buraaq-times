@@ -29,11 +29,12 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="glass-strong rounded-glass p-8">
-      <Link href="/" className="flex items-center">
-        <BrandMark width={130} height={38} />
+    <div className="glass-strong rounded-[1.75rem] p-7 sm:p-9">
+      <Link href="/" aria-label="Buraaq Times home" className="focus-ring mb-6 inline-block rounded lg:hidden">
+        <BrandMark tone="ink" idle={false} className="aspect-[423/125] h-11 text-white" />
       </Link>
-      <h1 className="mt-6 font-display text-2xl font-bold text-white">Reset your password</h1>
+      <p className="font-display text-sm font-bold text-gold">Account</p>
+      <h1 className="headline mt-1.5 text-[1.9rem] leading-tight text-white">Reset your password</h1>
 
       {done ? (
         <div className="mt-6 text-center">
@@ -53,19 +54,19 @@ export default function ForgotPasswordPage() {
       ) : (
         <form onSubmit={submit} className="mt-6 space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-white/60">Email</label>
+            <label className="mb-1.5 block text-sm font-medium text-white/75">Email</label>
             <input
               required
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="focus-ring w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
+              className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-[0.95rem] text-white outline-none transition placeholder:text-white/30 focus:border-gold focus:ring-2 focus:ring-gold/25"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-signal to-cyanDeep py-3 text-sm font-semibold text-white shadow-glow transition disabled:opacity-60"
+            className="lg-droplet focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-signal py-3.5 text-sm font-bold text-onsignal transition hover:brightness-105 disabled:opacity-60"
           >
             {loading ? <Loader2 size={16} className="animate-spin" /> : <Mail size={16} />}
             Send reset link

@@ -763,3 +763,29 @@ html:not(.dark) .cms-warm .hover\:text-signal:hover:not(.dark .hover\:text-signa
     transform: translateY(6px);
   }
 }
+
+/* ================================================================== */
+/* Sign-in pages: public navy and gold, inside the CMS shell           */
+/* ================================================================== */
+.site-auth {
+  --paper: 244 246 250;
+  --ink: 11 26 51;
+  --void: 6 12 24;
+  --charcoal: 12 22 42;
+  --navy: 16 37 72;
+}
+.auth-globe {
+  background-image:
+    radial-gradient(rgb(242 181 58 / 0.55) 1.1px, transparent 1.6px),
+    radial-gradient(circle at 32% 28%, #1a3a72, #0a1a38 68%);
+  background-size: 12px 12px, 100% 100%;
+  box-shadow:
+    0 0 120px rgb(242 181 58 / 0.12),
+    inset -40px -30px 80px rgb(2 6 16 / 0.7);
+  animation: auth-globe-turn 60s linear infinite;
+}
+@keyframes auth-globe-turn {
+  to {
+    background-position: 480px 0, 0 0;
+  }
+}

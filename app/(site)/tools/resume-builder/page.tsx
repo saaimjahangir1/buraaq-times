@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/seo";
+import Link from "next/link";
+import { ChevronRight, FileText } from "lucide-react";
 import ResumeBuilder from "@/components/resume/ResumeBuilder";
 
 export const metadata: Metadata = {
@@ -15,21 +17,33 @@ export const metadata: Metadata = {
 
 export default function ResumeBuilderPage() {
   return (
-    // pt-28 clears the fixed navbar — match whatever your other (site) pages use.
-    <div className="mx-auto w-full max-w-5xl px-4 pb-24 pt-28 sm:px-6">
-      <header className="mb-10 max-w-2xl">
-        <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-          Write the notes.
-          <br />
-          <span className="text-[#F6A700]">We&apos;ll write the resume.</span>
-        </h1>
-        <p className="mt-5 text-base leading-relaxed opacity-75 sm:text-lg">
-          Tell us what you&apos;ve done in your own words. Our AI turns it into clear, professional bullet points
-          without inventing anything, and you download a ready-to-send PDF.
-        </p>
+    <div className="mx-4 pb-24 md:mx-8">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-ink/55 dark:text-white/50">
+        <Link href="/" className="focus-ring rounded hover:text-ink dark:hover:text-white">Home</Link>
+        <ChevronRight size={13} aria-hidden="true" />
+        <Link href="/tools" className="focus-ring rounded hover:text-ink dark:hover:text-white">Tools</Link>
+        <ChevronRight size={13} aria-hidden="true" />
+        <Link href="/tools/category/ai" className="focus-ring rounded font-semibold text-signal">Write with AI</Link>
+      </nav>
+
+      <header className="mt-5 flex items-start gap-5 border-b border-ink/10 pb-7 dark:border-white/10">
+        <span className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-navy text-gold shadow-[0_12px_30px_-14px_rgb(16_37_72/0.7)] ring-1 ring-gold/30 sm:flex">
+          <FileText size={28} aria-hidden="true" />
+        </span>
+        <div className="min-w-0 max-w-3xl">
+          <h1 className="headline text-[2.3rem] leading-[1.05] text-ink dark:text-white sm:text-5xl">
+            Write the notes. We&apos;ll write the resume.
+          </h1>
+          <p className="mt-4 max-w-2xl font-serif text-[1.08rem] leading-relaxed text-ink/70 dark:text-white/65">
+            Tell us what you&apos;ve done in your own words. Our AI turns it into clear, professional bullet points without
+            inventing anything, and you download a ready-to-send PDF.
+          </p>
+        </div>
       </header>
 
-      <ResumeBuilder />
+      <div className="mx-auto mt-8 w-full max-w-5xl">
+        <ResumeBuilder />
+      </div>
     </div>
   );
 }

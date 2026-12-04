@@ -34,12 +34,12 @@ function VerifyEmailInner() {
   }, [token]);
 
   return (
-    <div className="glass-strong rounded-glass p-8 text-center">
+    <div className="glass-strong rounded-[1.75rem] p-7 text-center sm:p-9">
       {state === "loading" && <Loader2 size={32} className="mx-auto animate-spin text-signal" />}
       {state === "ok" && <CheckCircle2 size={32} className="mx-auto text-signal" />}
       {state === "error" && <XCircle size={32} className="mx-auto text-red-400" />}
 
-      <h1 className="mt-4 font-display text-xl font-bold text-white">
+      <h1 className="headline mt-4 text-[1.5rem] leading-tight text-white">
         {state === "loading" ? "Verifying..." : state === "ok" ? "Email verified" : "Verification failed"}
       </h1>
       <p className="mt-2 text-sm text-white/60">
@@ -52,7 +52,7 @@ function VerifyEmailInner() {
       {state !== "loading" && (
         <Link
           href="/cms/login"
-          className="focus-ring mt-6 inline-block rounded-full bg-signal px-6 py-2.5 text-sm font-semibold text-white"
+          className="lg-droplet focus-ring mt-6 inline-block rounded-full bg-signal px-6 py-2.5 text-sm font-bold text-onsignal"
         >
           Go to sign in
         </Link>

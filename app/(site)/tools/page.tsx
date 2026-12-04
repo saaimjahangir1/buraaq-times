@@ -24,7 +24,7 @@ export default async function ToolsPage() {
     .map((c) => c.name);
 
   return (
-    <div className="mx-4 mb-20 mt-6 md:mx-8 lg:mx-12">
+    <div className="mx-4 mb-20 md:mx-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Tools", path: "/tools" }])) }}

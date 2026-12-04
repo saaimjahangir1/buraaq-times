@@ -181,7 +181,7 @@ export function Segmented<T extends string>({
           key={o.value}
           className={`cursor-pointer rounded-xl px-3.5 py-2 text-sm font-medium transition focus-within:ring-2 focus-within:ring-signal/40 ${
             value === o.value
-              ? "bg-white text-ink shadow-sm dark:bg-white/15 dark:text-white"
+              ? "bg-signal text-onsignal shadow-sm"
               : "text-ink/60 hover:text-ink dark:text-white/55 dark:hover:text-white"
           }`}
         >

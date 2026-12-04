@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import SectionHeading from "@/components/SectionHeading";
 import { Search as SearchIcon, X } from "lucide-react";
 import { ToolList, AccessBadge, type ToolCardData } from "./ToolCard";
 import LeadPreview from "./LeadPreview";
@@ -49,7 +50,7 @@ export default function ToolsDirectory({
       {/* Opening: the question, and the search that answers it */}
       <section className="grid gap-x-12 gap-y-8 pt-4 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end">
         <div>
-        <h1 className="font-display text-[clamp(2.5rem,7vw,5rem)] font-extrabold leading-[0.95] tracking-[-0.035em] text-ink dark:text-white">
+        <h1 className="headline text-[clamp(2.6rem,6.6vw,4.75rem)] leading-[1.02] text-ink dark:text-white">
           What do you need
           <br className="hidden sm:block" /> to get done?
         </h1>
@@ -87,14 +88,14 @@ export default function ToolsDirectory({
           ) : null}
         </div>
         </div>
-        <p className="max-w-sm text-sm leading-relaxed text-ink/60 dark:text-white/55 lg:pb-3">
+        <p className="max-w-sm font-serif text-[0.98rem] leading-relaxed text-ink/60 dark:text-white/55 lg:pb-3">
           Free tools from the Buraaq Times newsroom for everyday work: writing, documents, sums and study. Most of them work without an account.
         </p>
       </section>
 
       {q ? (
         <section className="mt-10" aria-live="polite">
-          <h2 className="mb-4 font-display text-xl font-bold text-ink dark:text-white">
+          <h2 className="section-bar mb-4 font-display text-xl font-extrabold text-ink dark:text-white">
             {results.length ? `${results.length} ${results.length === 1 ? "tool matches" : "tools match"} “${query.trim()}”` : `Nothing matches “${query.trim()}” yet`}
           </h2>
           {results.length ? (
@@ -128,24 +129,19 @@ export default function ToolsDirectory({
           {/* Everything else, grouped by what people are doing */}
           {sections.map((c) => (
             <section key={c.slug} className="mt-14">
-              <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-                <div>
-                  <h2 className="font-display text-2xl font-bold tracking-[-0.01em] text-ink dark:text-white">{c.name}</h2>
-                  <p className="mt-1 max-w-xl text-sm text-ink/55 dark:text-white/50">{c.description}</p>
-                </div>
-                {c.tools.length + (lead?.categorySlug === c.slug ? 1 : 0) > 1 ? (
-                  <Link href={`/tools/category/${c.slug}`} className="focus-ring rounded-full text-sm font-medium text-signal hover:underline">
-                    All {c.tools.length + (lead?.categorySlug === c.slug ? 1 : 0)} tools
-                  </Link>
-                ) : null}
-              </div>
+              <SectionHeading
+                title={c.name}
+                description={c.description}
+                viewAllHref={c.tools.length + (lead?.categorySlug === c.slug ? 1 : 0) > 1 ? `/tools/category/${c.slug}` : undefined}
+                viewAllLabel={`All ${c.tools.length + (lead?.categorySlug === c.slug ? 1 : 0)} tools`}
+              />
               <ToolList tools={c.tools} />
             </section>
           ))}
 
           {comingSoon.length ? (
             <section className="mt-14 border-t border-black/10 pt-6 dark:border-white/10">
-              <h2 className="font-display text-lg font-bold text-ink dark:text-white">More on the way</h2>
+              <h2 className="section-bar font-display text-lg font-extrabold text-ink dark:text-white">More on the way</h2>
               <p className="mt-1 max-w-2xl text-ink/60 dark:text-white/55">
                 We&apos;re building new tools for {comingSoon.length > 1 ? `${comingSoon.slice(0, -1).join(", ")} and ${comingSoon.at(-1)}` : comingSoon[0]}. Each one appears on this page when it&apos;s ready.
               </p>
