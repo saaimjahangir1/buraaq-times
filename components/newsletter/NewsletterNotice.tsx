@@ -21,7 +21,7 @@ export default function NewsletterNotice({
         <div className="mt-3 text-sm leading-relaxed text-ink/65 dark:text-white/65">{children}</div>
         <Link
           href="/"
-          className="focus-ring mt-6 inline-block rounded-full bg-gradient-to-r from-signal to-cyanDeep px-6 py-3 text-sm font-semibold text-white shadow-glow"
+          className="focus-ring mt-6 inline-block rounded-full bg-gradient-to-r from-signal to-cyanDeep px-6 py-3 text-sm font-semibold text-onsignal shadow-glow"
         >
           Back to Buraaq Times
         </Link>

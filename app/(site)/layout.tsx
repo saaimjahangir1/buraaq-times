@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { display, body, mono } from "@/lib/site-fonts";
+import { display, body, mono, serif } from "@/lib/site-fonts";
 import "../globals.css";
-import { ThemeProvider } from "./providers";
+import { ThemeProvider, THEME_INIT_SCRIPT } from "./providers";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FeatherProgressWidget from "@/components/FeatherProgressWidget";
@@ -69,7 +69,11 @@ export default async function RootLayout({
   const allPosts = await getPublishedPosts();
   const trending = allPosts.filter((p) => p.trending).slice(0, 5);
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Sets dark mode before the first paint (no light flash for dark-mode readers). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         <ThemeProvider>
           <SmoothScroll />
@@ -77,7 +81,10 @@ export default async function RootLayout({
           <AmbientSceneLoader />
           <FeatherProgressWidget trendingPosts={trending} />
           <Navbar />
-          <main className="pt-32">{children}</main>
+          <main className="pt-28 sm:pt-32">
+            {/* Pages keep their own side margins; this caps the width on big screens. */}
+            <div className="mx-auto w-full max-w-[1400px]">{children}</div>
+          </main>
           <Footer />
         </ThemeProvider>
         {/* AdSense loads only on the public site (the CMS and proofreading desk have

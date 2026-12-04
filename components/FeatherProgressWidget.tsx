@@ -113,8 +113,8 @@ export default function FeatherProgressWidget({ trendingPosts }: { trendingPosts
             />
             <defs>
               <linearGradient id="featherRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#2F6BFF" />
-                <stop offset="100%" stopColor="#22D3EE" />
+                <stop offset="0%" style={{ stopColor: "rgb(var(--gold))" }} />
+                <stop offset="100%" style={{ stopColor: "rgb(var(--accent))" }} />
               </linearGradient>
             </defs>
           </svg>
@@ -135,7 +135,7 @@ export default function FeatherProgressWidget({ trendingPosts }: { trendingPosts
             >
               <div className="relative border-b border-white/10 bg-gradient-to-r from-signal/15 via-transparent to-cyan/15 px-4 py-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-cyan">
+                  <span className="font-display text-xs font-bold text-gold">
                     Trending — Issue No. {new Date().getDate()}
                   </span>
                   <button
@@ -170,7 +170,7 @@ export default function FeatherProgressWidget({ trendingPosts }: { trendingPosts
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
                     <div className="relative p-4">
-                      <span className="mb-1.5 inline-block rounded-full bg-signal px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-white">
+                      <span className="mb-1.5 inline-block rounded-full bg-signal px-2 py-0.5 font-display text-[11px] font-bold text-onsignal">
                         {featured.category}
                       </span>
                       <p className="line-clamp-2 font-display text-base font-bold leading-snug text-white">
@@ -197,7 +197,7 @@ export default function FeatherProgressWidget({ trendingPosts }: { trendingPosts
                         <Image src={p.image} alt="" fill className="object-cover" sizes="44px" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <span className="block font-mono text-[9px] uppercase tracking-wide text-cyan/80">
+                        <span className="block text-[11px] font-semibold text-gold/90">
                           {p.category}
                         </span>
                         <span className="line-clamp-2 text-sm font-medium text-white/90">{p.title}</span>
@@ -210,7 +210,7 @@ export default function FeatherProgressWidget({ trendingPosts }: { trendingPosts
               <Link
                 href="/#newsletter"
                 onClick={() => setOpen(false)}
-                className="focus-ring flex items-center justify-center gap-2 border-t border-white/10 bg-gradient-to-r from-signal to-cyanDeep py-3 text-sm font-semibold text-white"
+                className="focus-ring flex items-center justify-center gap-2 border-t border-white/10 bg-gradient-to-r from-signal to-cyanDeep py-3 text-sm font-semibold text-onsignal"
               >
                 <Mail size={14} /> Get these in your inbox
               </Link>

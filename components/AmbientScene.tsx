@@ -6,10 +6,16 @@ import { Points, PointMaterial, MeshDistortMaterial, Icosahedron } from "@react-
 import * as THREE from "three";
 import { useTheme } from "@/app/(site)/providers";
 
-function ParticleField({ color }: { color: string }) {
+// Navy and gold. Light: navy dust with gold accents. Dark: gold dust.
+const PALETTE = {
+  light: { dust: "#1B3566", dustOpacity: 0.32, glass: ["#C9962A", "#1B3566"], wave: "#C9962A", waveOpacity: 0.05 },
+  dark: { dust: "#F2B53A", dustOpacity: 0.42, glass: ["#F2B53A", "#3E6BC8"], wave: "#2A4C9A", waveOpacity: 0.09 },
+};
+
+function ParticleField({ color, opacity }: { color: string; opacity: number }) {
   const ref = useRef<THREE.Points>(null);
   const positions = useMemo(() => {
-    const count = 700;
+    const count = 480;
     const arr = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const r = 6 + Math.random() * 6;
@@ -36,13 +42,13 @@ function ParticleField({ color }: { color: string }) {
         size={0.035}
         sizeAttenuation
         depthWrite={false}
-        opacity={0.55}
+        opacity={opacity}
       />
     </Points>
   );
 }
 
-function FloatingGlass() {
+function FloatingGlass({ colors }: { colors: string[] }) {
   const group = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (!group.current) return;
@@ -65,7 +71,7 @@ function FloatingGlass() {
       {positions.map((p, i) => (
         <Icosahedron key={i} args={[0.55 - i * 0.08, 0]} position={p}>
           <meshPhysicalMaterial
-            color={i % 2 === 0 ? "#2F6BFF" : "#22D3EE"}
+            color={colors[i % 2]}
             transparent
             opacity={0.18}
             roughness={0.1}
@@ -78,7 +84,7 @@ function FloatingGlass() {
   );
 }
 
-function GradientWave() {
+function GradientWave({ color, opacity }: { color: string; opacity: number }) {
   const ref = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
     if (!ref.current) return;
@@ -86,11 +92,11 @@ function GradientWave() {
   });
   return (
     <mesh ref={ref} position={[0, 0, -9]} scale={7}>
-      <sphereGeometry args={[1, 64, 64]} />
+      <sphereGeometry args={[1, 48, 48]} />
       <MeshDistortMaterial
-        color="#2F6BFF"
+        color={color}
         transparent
-        opacity={0.06}
+        opacity={opacity}
         distort={0.5}
         speed={1.2}
         roughness={1}
@@ -101,17 +107,27 @@ function GradientWave() {
 
 export default function AmbientScene() {
   const { theme } = useTheme();
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [enabled, setEnabled] = useState(false);
 
+  // The 3D background is a desktop extra: off on phones and small tablets,
+  // with "reduce motion" or data saver on, so it never costs a reader
+  // battery or data.
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const handler = () => setReducedMotion(mq.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    const update = () => setEnabled(!reduce.matches && wide.matches && !saveData);
+    update();
+    reduce.addEventListener("change", update);
+    wide.addEventListener("change", update);
+    return () => {
+      reduce.removeEventListener("change", update);
+      wide.removeEventListener("change", update);
+    };
   }, []);
 
-  if (reducedMotion) return null;
+  if (!enabled) return null;
+  const p = theme === "dark" ? PALETTE.dark : PALETTE.light;
 
   return (
     <div className="pointer-events-none fixed inset-0 -z-10">
@@ -121,9 +137,9 @@ export default function AmbientScene() {
         gl={{ antialias: true, alpha: true }}
       >
         <ambientLight intensity={0.6} />
-        <ParticleField color={theme === "dark" ? "#7FB3FF" : "#2F6BFF"} />
-        <FloatingGlass />
-        <GradientWave />
+        <ParticleField color={p.dust} opacity={p.dustOpacity} />
+        <FloatingGlass colors={p.glass} />
+        <GradientWave color={p.wave} opacity={p.waveOpacity} />
       </Canvas>
     </div>
   );

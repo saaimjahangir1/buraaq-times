@@ -115,7 +115,7 @@ export default function ToolsDirectory({
                 <h2 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.02em] text-ink dark:text-white sm:text-4xl">{lead.name}</h2>
                 <p className="mt-3 max-w-md text-lg leading-relaxed text-ink/65 dark:text-white/65">{lead.description}</p>
                 <div className="mt-6 flex flex-wrap items-center gap-4">
-                  <Link href={lead.href} className="focus-ring inline-flex items-center rounded-full bg-signal px-6 py-3 font-semibold text-white shadow-glow transition hover:brightness-110 dark:text-black">
+                  <Link href={lead.href} className="focus-ring inline-flex items-center rounded-full bg-signal px-6 py-3 font-semibold text-onsignal shadow-glow transition hover:brightness-110">
                     Open {lead.name}
                   </Link>
                   <AccessBadge access={lead.access} />

@@ -1,72 +1,98 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Clock, Eye } from "lucide-react";
 import { Post, postHref } from "@/lib/types";
 
-export default function PostCard({ post, size = "md" }: { post: Post; size?: "md" | "sm" }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const srx = useSpring(rx, { stiffness: 200, damping: 20 });
-  const sry = useSpring(ry, { stiffness: 200, damping: 20 });
+// One story, in three shapes:
+//   md   — grid card with picture, category, headline, summary and byline
+//   sm   — the same without the summary (rails, related tools)
+//   row  — small picture beside the headline (top stories, category lists)
+//
+// Pictures stay 16:9 like the branded images, so their logo and headline
+// are never cropped.
 
-  const onMove = (e: React.MouseEvent) => {
-    const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return;
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    ry.set(px * 8);
-    rx.set(-py * 8);
-  };
-  const onLeave = () => {
-    rx.set(0);
-    ry.set(0);
-  };
-
-  return (
-    <motion.div
-      ref={ref}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      style={{ rotateX: srx, rotateY: sry, transformPerspective: 800 }}
-      whileHover={{ y: -6 }}
-      className="glass group flex h-full flex-col overflow-hidden rounded-glass transition-shadow hover:shadow-glow"
-    >
-      <Link href={postHref(post)} target="_blank" rel="noopener noreferrer" className="focus-ring flex h-full flex-col">
-        {/* 16:9 like the branded image, so its logo and headline aren't cropped off. */}
-        <div className="relative aspect-video overflow-hidden">
+export default function PostCard({
+  post,
+  size = "md",
+  priority = false,
+}: {
+  post: Post;
+  size?: "md" | "sm" | "row";
+  priority?: boolean;
+}) {
+  if (size === "row") {
+    return (
+      <Link
+        href={postHref(post)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="focus-ring group -mx-2 flex items-start gap-3 rounded-2xl p-2 transition-colors hover:bg-ink/[0.035] dark:hover:bg-white/[0.04] sm:gap-4"
+      >
+        <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-xl bg-ink/5 dark:bg-white/5 sm:w-36">
           <Image
             src={post.heroImage}
             alt=""
             fill
-            className="object-cover transition duration-500 group-hover:scale-110"
-            sizes="(max-width: 768px) 100vw, 33vw"
+            sizes="144px"
+            className="object-cover transition duration-700 ease-out group-hover:scale-105"
           />
         </div>
-        <div className="flex flex-1 flex-col gap-2 p-4">
-          <h3 className="font-display text-base font-bold leading-snug text-ink transition group-hover:text-signal dark:text-white">
-            {post.title}
+        <div className="min-w-0 flex-1">
+          <p className="kicker !text-xs">{post.category}</p>
+          <h3 className="headline mt-1 line-clamp-3 text-[0.98rem] leading-snug text-ink dark:text-white">
+            <span className="headline-link">{post.title}</span>
           </h3>
-          {size !== "sm" && (
-            <p className="line-clamp-2 text-sm text-ink/60 dark:text-white/60">{post.summary}</p>
-          )}
-          <div className="mt-auto flex items-center justify-between pt-2 font-mono text-[11px] text-ink/50 dark:text-white/40">
-            <span>{post.author}</span>
-            <span className="flex items-center gap-3">
-              <span className="flex items-center gap-1">
-                <Clock size={11} /> {post.readTime}
-              </span>
-              <span className="flex items-center gap-1">
-                <Eye size={11} /> {post.views}
-              </span>
-            </span>
-          </div>
+          <p className="mt-1.5 flex items-center gap-1 text-xs text-ink/50 dark:text-white/45">
+            <Clock size={11} aria-hidden="true" /> {post.readTime}
+          </p>
         </div>
       </Link>
-    </motion.div>
+    );
+  }
+
+  return (
+    <Link
+      href={postHref(post)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="glass focus-ring group flex h-full flex-col overflow-hidden rounded-[1.35rem] transition-transform duration-500 ease-out hover:-translate-y-1"
+    >
+      <div className="relative aspect-video overflow-hidden bg-ink/5 dark:bg-white/5">
+        <Image
+          src={post.heroImage}
+          alt=""
+          fill
+          priority={priority}
+          className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
+      </div>
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <p className="kicker">{post.category}</p>
+        <h3
+          className={`headline mt-1.5 leading-snug text-ink dark:text-white ${
+            size === "sm" ? "line-clamp-3 text-[1.05rem]" : "text-[1.18rem]"
+          }`}
+        >
+          <span className="headline-link">{post.title}</span>
+        </h3>
+        {size === "md" && post.summary ? (
+          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink/65 dark:text-white/60">{post.summary}</p>
+        ) : null}
+        <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-ink/50 dark:text-white/45">
+          <span className="truncate">{post.author}</span>
+          <span className="flex shrink-0 items-center gap-3">
+            <span className="flex items-center gap-1">
+              <Clock size={11} aria-hidden="true" /> {post.readTime}
+            </span>
+            {size === "md" ? (
+              <span className="flex items-center gap-1" aria-label={`${post.views} views`}>
+                <Eye size={11} aria-hidden="true" /> {post.views}
+              </span>
+            ) : null}
+          </span>
+        </div>
+      </div>
+    </Link>
   );
 }

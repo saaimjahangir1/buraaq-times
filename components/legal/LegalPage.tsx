@@ -17,7 +17,7 @@ export default function LegalPage({
   return (
     <div className="mx-4 mb-16 mt-6 md:mx-8">
       <section className="glass-strong mx-auto max-w-4xl rounded-glass p-8 md:p-12">
-        <span className="font-mono text-xs uppercase tracking-[0.2em] text-signal">{eyebrow}</span>
+        <span className="font-display text-sm font-bold text-signal">{eyebrow}</span>
         <h1 className="mt-2 font-display text-3xl font-extrabold text-ink dark:text-white md:text-4xl">{title}</h1>
         <p className="mt-2 text-sm text-ink/50 dark:text-white/50">Last updated: {updated}</p>
         <div className="mt-5 text-base leading-relaxed text-ink/75 dark:text-white/75">{intro}</div>

@@ -39,7 +39,7 @@ export default function FurtherReading({ title, body }: { title: string; body: s
 
   return (
     <div className="mt-8 rounded-glass border border-black/[0.06] p-5 dark:border-white/[0.08]">
-      <p className="mb-3 font-mono text-xs uppercase tracking-widest text-ink/50 dark:text-white/40">
+      <p className="mb-3 font-display text-sm font-bold text-ink dark:text-white">
         AI-Suggested — Explore Further
       </p>
 

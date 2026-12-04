@@ -73,13 +73,11 @@ export default function SearchClient({ posts: allPosts }: { posts: Post[] }) {
   };
 
   return (
-    <div className="mx-4 mb-16 mt-6 md:mx-8">
-      <Reveal>
-        <span className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Search</span>
-        <h1 className="font-display text-3xl font-bold text-ink dark:text-white">
-          Find any story or article
-        </h1>
-      </Reveal>
+    <div className="mx-4 mb-16 md:mx-8">
+      <header className="border-b border-ink/10 pb-6 dark:border-white/10">
+        <h1 className="font-display text-[2.4rem] font-extrabold leading-none tracking-[-0.03em] text-ink dark:text-white sm:text-5xl">Search</h1>
+        <p className="mt-3 font-serif text-[1.05rem] text-ink/65 dark:text-white/60">Find any story or article by title, author, section or tag.</p>
+      </header>
 
       <Reveal delay={0.05}>
         <div className="relative mt-6">
@@ -90,7 +88,7 @@ export default function SearchClient({ posts: allPosts }: { posts: Post[] }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search titles, authors, categories, tags..."
-              className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink/40 dark:text-white dark:placeholder:text-white/40"
+              className="w-full bg-transparent text-base text-ink outline-none placeholder:text-ink/40 dark:text-white dark:placeholder:text-white/40"
             />
             {query && (
               <button
@@ -105,7 +103,7 @@ export default function SearchClient({ posts: allPosts }: { posts: Post[] }) {
               onClick={() => setFiltersOpen((o) => !o)}
               className={`focus-ring flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                 filtersOpen || activeFilterCount
-                  ? "bg-signal text-white"
+                  ? "bg-signal text-onsignal"
                   : "bg-black/[0.05] text-ink/60 dark:bg-white/10 dark:text-white/60"
               }`}
             >
@@ -125,7 +123,7 @@ export default function SearchClient({ posts: allPosts }: { posts: Post[] }) {
                   rel="noopener noreferrer"
                   className="focus-ring flex items-center gap-3 rounded-xl p-2.5 text-sm transition hover:bg-signal/10"
                 >
-                  <span className="rounded-full bg-signal/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-signal">
+                  <span className="rounded-full bg-signal/10 px-2 py-0.5 text-[11px] font-semibold text-signal">
                     {s.category}
                   </span>
                   <span className="line-clamp-1 text-ink/80 dark:text-white/80">{s.title}</span>
@@ -140,7 +138,7 @@ export default function SearchClient({ posts: allPosts }: { posts: Post[] }) {
         <Reveal delay={0.05}>
           <div className="glass mt-4 space-y-4 rounded-glass p-5">
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-white/40">
+              <p className="mb-2 font-display text-sm font-bold text-ink/70 dark:text-white/65">
                 Content Type
               </p>
               <div className="flex gap-2">
@@ -149,7 +147,7 @@ export default function SearchClient({ posts: allPosts }: { posts: Post[] }) {
                     key={t}
                     onClick={() => setType(t)}
                     className={`focus-ring rounded-full px-3 py-1.5 text-xs font-medium capitalize transition ${
-                      type === t ? "bg-signal text-white" : "bg-black/[0.05] text-ink/60 dark:bg-white/10 dark:text-white/60"
+                      type === t ? "bg-signal text-onsignal" : "bg-black/[0.05] text-ink/60 dark:bg-white/10 dark:text-white/60"
                     }`}
                   >
                     {t === "article" ? "Articles" : t}
@@ -159,7 +157,7 @@ export default function SearchClient({ posts: allPosts }: { posts: Post[] }) {
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-white/40">
+              <p className="mb-2 font-display text-sm font-bold text-ink/70 dark:text-white/65">
                 Category
               </p>
               <div className="flex flex-wrap gap-2">
@@ -169,7 +167,7 @@ export default function SearchClient({ posts: allPosts }: { posts: Post[] }) {
                     onClick={() => toggle(categories, setCategories, c)}
                     className={`focus-ring rounded-full px-3 py-1.5 text-xs font-medium transition ${
                       categories.includes(c)
-                        ? "bg-signal text-white"
+                        ? "bg-signal text-onsignal"
                         : "bg-black/[0.05] text-ink/60 dark:bg-white/10 dark:text-white/60"
                     }`}
                   >
@@ -181,7 +179,7 @@ export default function SearchClient({ posts: allPosts }: { posts: Post[] }) {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-white/40">
+                <p className="mb-2 font-display text-sm font-bold text-ink/70 dark:text-white/65">
                   Author
                 </p>
                 <Select
@@ -195,7 +193,7 @@ export default function SearchClient({ posts: allPosts }: { posts: Post[] }) {
                 />
               </div>
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-white/40">
+                <p className="mb-2 font-display text-sm font-bold text-ink/70 dark:text-white/65">
                   Date
                 </p>
                 <Select
@@ -211,7 +209,7 @@ export default function SearchClient({ posts: allPosts }: { posts: Post[] }) {
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-white/40">
+              <p className="mb-2 font-display text-sm font-bold text-ink/70 dark:text-white/65">
                 Tags
               </p>
               <div className="flex flex-wrap gap-2">
@@ -221,7 +219,7 @@ export default function SearchClient({ posts: allPosts }: { posts: Post[] }) {
                     onClick={() => toggle(tags, setTags, t)}
                     className={`focus-ring rounded-full px-3 py-1.5 text-xs font-medium transition ${
                       tags.includes(t)
-                        ? "bg-signal text-white"
+                        ? "bg-signal text-onsignal"
                         : "bg-black/[0.05] text-ink/60 dark:bg-white/10 dark:text-white/60"
                     }`}
                   >

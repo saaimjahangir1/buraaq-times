@@ -137,23 +137,20 @@ export default function AboutPage() {
     <div className="mx-4 mb-16 mt-6 md:mx-8">
       <Reveal>
         <section className="glass-strong relative overflow-hidden rounded-glass p-8 text-center md:p-16">
-          <div className="aurora">
-            <div className="aurora-blob left-10 top-0 h-72 w-72 bg-signal" />
-            <div className="aurora-blob right-10 bottom-0 h-72 w-72 bg-cyan" />
-          </div>
+          <div aria-hidden="true" className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[48rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(var(--gold)/0.18),transparent)]" />
           <div className="relative">
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-signal">
+            <span className="font-display text-sm font-bold text-signal">
               About Buraaq Times
             </span>
-            <h1 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-bold text-ink dark:text-white md:text-5xl">
+            <h1 className="headline mx-auto mt-3 max-w-3xl text-[2rem] leading-tight text-ink dark:text-white md:text-[3.2rem]">
               Journalism That Informs. Stories That Matter.
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-ink/60 dark:text-white/60">
+            <p className="mx-auto mt-5 max-w-2xl font-serif text-[1.08rem] leading-relaxed text-ink/70 dark:text-white/65">
               Buraaq Times (TBT) is a youth-driven digital media platform committed to bringing
               meaningful stories, credible information, and deeper perspectives to a generation
               that is constantly connected but often overwhelmed by information.
             </p>
-            <p className="mx-auto mt-3 max-w-2xl text-ink/60 dark:text-white/60">
+            <p className="mx-auto mt-3 max-w-2xl font-serif text-[1.08rem] leading-relaxed text-ink/70 dark:text-white/65">
               We believe journalism should do more than tell people what happened — it should
               help them understand why it happened, why it matters, and what comes next.
             </p>
@@ -356,7 +353,7 @@ export default function AboutPage() {
             {TEAM.map((m, i) => (
               <Reveal key={m.name} delay={i * 0.05}>
                 <div className="glass rounded-glass p-5 text-center">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-signal to-cyanDeep font-display font-bold text-white">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-signal to-cyanDeep font-display font-bold text-onsignal">
                     {m.name.split(" ").map((n) => n[0]).join("")}
                   </div>
                   <p className="mt-3 font-semibold text-ink dark:text-white">{m.name}</p>
@@ -439,7 +436,7 @@ export default function AboutPage() {
           </p>
           <Link
             href="/contact"
-            className="focus-ring mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-signal to-cyanDeep px-6 py-3 text-sm font-semibold text-white shadow-glow"
+            className="focus-ring mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-signal to-cyanDeep px-6 py-3 text-sm font-semibold text-onsignal shadow-glow"
           >
             Get in touch
           </Link>
@@ -474,7 +471,7 @@ export default function AboutPage() {
       <Reveal>
         <section className="mt-16 text-center">
           <p className="font-display text-xl font-bold text-ink dark:text-white">Buraaq Times</p>
-          <p className="mt-1 text-sm uppercase tracking-[0.2em] text-signal">
+          <p className="mt-1 text-sm font-semibold text-signal">
             Understand what matters.
           </p>
         </section>

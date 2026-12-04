@@ -8,23 +8,48 @@
   --font-mono: "IBM Plex Mono", monospace;
 }
 
-/* Accent colors — blue in light mode, gold in dark mode.
-   Values are space-separated RGB channels so Tailwind's /opacity
-   modifiers (e.g. bg-signal/10) keep working. */
+/* ==========================================================================
+   Colour — navy and gold, in both themes
+   --------------------------------------------------------------------------
+   Space-separated RGB channels so Tailwind's /opacity modifiers keep working
+   (bg-signal/10, text-ink/60). The CMS (.cms-warm) sets its own values below.
+
+   --accent        gold that is safe for text and buttons in this theme
+   --gold          bright gold for bars, dots and highlights (not small text)
+   --on-accent     text colour on a solid --accent fill
+   --navy          the brand navy for solid blocks (newsletter, footer)
+   --live          breaking-news red
+   ========================================================================== */
 :root {
-  --accent: 47 107 255;
-  --accent-2: 34 211 238;
-  --accent-2-deep: 14 165 196;
+  --paper: 244 246 250;   /* #F4F6FA cool newsprint */
+  --ink: 11 26 51;        /* #0B1A33 deep navy text */
+  --void: 6 12 24;        /* #060C18 */
+  --charcoal: 12 22 42;   /* #0C162A */
+  --navy: 16 37 72;       /* #102548 */
+  --accent: 156 107 5;    /* #9C6B05 deep gold, 4.6:1 on white */
+  --gold: 227 167 47;     /* #E3A72F */
+  --accent-2: 214 150 30;
+  --accent-2-deep: 156 107 5;
+  --on-accent: 255 255 255;
+  --live: 214 40 57;      /* #D62839 */
 }
 
 .dark {
-  --accent: 246 167 0;
-  --accent-2: 247 13 40;
-  --accent-2-deep: 214 140 0;
+  --ink: 11 26 51;
+  --accent: 242 181 58;   /* #F2B53A bright gold */
+  --gold: 242 181 58;
+  --accent-2: 255 208 110;
+  --accent-2-deep: 196 138 20;
+  --on-accent: 11 26 51;  /* navy text on gold */
+  --live: 255 77 94;
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+::selection {
+  background: rgb(var(--gold) / 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -77,36 +102,37 @@ body {
 :root {
   /* Material tokens — light theme */
   --lg-fill: 255 255 255;
-  --lg-a: 0.42; /* .glass body */
-  --lg-strong-base: rgb(255 255 255 / 0.64); /* .glass-strong / .glass-pill body */
+  --lg-a: 0.58; /* .glass body */
+  --lg-strong-base: rgb(255 255 255 / 0.72); /* .glass-strong / .glass-pill body */
   --lg-blur: 18px;
   --lg-sat: 160%;
   --lg-bright: 1.05;
   --lg-refract-blur: 3px;
   --lg-refract-fill: rgb(255 255 255 / 0.48);
-  --lg-outline: rgb(14 20 32 / 0.08);
+  --lg-outline: rgb(11 26 51 / 0.09);
   --lg-rim-hi: rgb(255 255 255 / 1);
   --lg-rim-lo: rgb(255 255 255 / 0.4);
   --lg-inner: rgb(255 255 255 / 0.85);
-  --lg-inner-shade: rgb(14 20 32 / 0.06);
+  --lg-inner-shade: rgb(11 26 51 / 0.06);
   --lg-sheen: rgb(255 255 255 / 0.6);
   --lg-drop:
-    0 1px 2px rgb(14 20 32 / 0.06),
-    0 14px 34px -14px rgb(14 20 32 / 0.22),
-    0 30px 70px -34px rgb(var(--accent) / 0.32);
-  /* Ambient colour behind everything, so the glass has light to bend */
-  --lg-wash-1: rgb(var(--accent) / 0.13);
-  --lg-wash-2: rgb(var(--accent-2) / 0.12);
+    0 1px 2px rgb(11 26 51 / 0.05),
+    0 12px 32px -14px rgb(11 26 51 / 0.2),
+    0 34px 70px -40px rgb(16 37 72 / 0.28);
+  /* Ambient colour behind everything, so the glass has light to bend:
+     a warm gold bloom and a cool navy one. */
+  --lg-wash-1: rgb(var(--gold) / 0.12);
+  --lg-wash-2: rgb(16 37 72 / 0.09);
 }
 
 .dark {
-  --lg-a: 0.055;
-  --lg-strong-base: rgb(19 25 37 / 0.6);
+  --lg-a: 0.06;
+  --lg-strong-base: rgb(14 26 50 / 0.62);
   --lg-blur: 22px;
   --lg-sat: 140%;
   --lg-bright: 1.1;
   --lg-refract-blur: 4px;
-  --lg-refract-fill: rgb(19 25 37 / 0.46);
+  --lg-refract-fill: rgb(14 26 50 / 0.5);
   --lg-outline: rgb(255 255 255 / 0.09);
   --lg-rim-hi: rgb(255 255 255 / 0.5);
   --lg-rim-lo: rgb(255 255 255 / 0.12);
@@ -116,9 +142,9 @@ body {
   --lg-drop:
     0 1px 2px rgb(0 0 0 / 0.4),
     0 18px 44px -16px rgb(0 0 0 / 0.75),
-    0 30px 80px -40px rgb(var(--accent) / 0.28);
-  --lg-wash-1: rgb(var(--accent) / 0.09);
-  --lg-wash-2: rgb(var(--accent-2-deep) / 0.08);
+    0 30px 80px -40px rgb(2 6 16 / 0.9);
+  --lg-wash-1: rgb(var(--gold) / 0.07);
+  --lg-wash-2: rgb(40 82 170 / 0.16);
 }
 
 /* Ambient colour wash — fixed behind the page (and behind the 3D scene) */
@@ -392,13 +418,9 @@ body::before {
 }
 
 .focus-ring:focus-visible {
-  outline: 2px solid #2f6bff;
+  outline: 2px solid rgb(var(--accent));
   outline-offset: 3px;
   border-radius: 0.5rem;
-}
-
-::selection {
-  background: rgba(47, 107, 255, 0.25);
 }
 
 /* thin scrollbar for horizontal rails */
@@ -406,7 +428,7 @@ body::before {
   height: 6px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(47, 107, 255, 0.35);
+  background: rgb(var(--accent) / 0.35);
   border-radius: 999px;
 }
 
@@ -460,6 +482,13 @@ body::before {
 /* ================================================================== */
 
 .cms-warm {
+  /* The CMS keeps the earlier neutral base colours (the public site is navy). */
+  --paper: 250 251 253;
+  --ink: 14 20 32;
+  --void: 8 11 18;
+  --charcoal: 15 22 32;
+  --on-accent: 255 255 255;
+  --lg-inner-shade: rgb(14 20 32 / 0.06);
   background-color: #e7dfd2;
   /* Golden yellow for fills (buttons, active badges, bars) in both themes. */
   --accent: 240 185 11;
@@ -483,6 +512,8 @@ body::before {
 }
 
 .dark .cms-warm {
+  --lg-refract-fill: rgb(19 25 37 / 0.46);
+  --on-accent: 0 0 0;
   background-color: #14110d;
   --accent-ink: 240 185 11;
   --lg-a: 0.07;
@@ -646,5 +677,89 @@ html:not(.dark) .cms-warm .hover\:text-signal:hover:not(.dark .hover\:text-signa
 @media (prefers-reduced-motion: reduce) {
   .select-menu {
     animation: none;
+  }
+}
+
+/* ================================================================== */
+/* Theme switch: the new theme grows in a circle from the toggle.      */
+/* (Chrome, Edge, Safari 18+; other browsers switch instantly.)        */
+/* ================================================================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0));
+  }
+}
+/* No colour fades while the circle is drawing (they'd double up). */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+/* ================================================================== */
+/* Newsroom type and small shared pieces (public site)                 */
+/* ================================================================== */
+/* Story headlines: serif, tight, with balanced line breaks. */
+.headline {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+/* A gold underline that draws in under a headline on hover. */
+.headline-link {
+  background-image: linear-gradient(rgb(var(--gold)), rgb(var(--gold)));
+  background-size: 0% 2px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.group:hover .headline-link,
+.group:focus-visible .headline-link {
+  background-size: 100% 2px;
+}
+/* Category label above a headline. */
+.kicker {
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: rgb(var(--accent));
+}
+/* Section titles get a short gold bar. */
+.section-bar::before {
+  content: "";
+  display: inline-block;
+  width: 0.375rem;
+  height: 1.15em;
+  margin-right: 0.6rem;
+  vertical-align: -0.17em;
+  border-radius: 999px;
+  background: linear-gradient(rgb(var(--gold)), rgb(var(--accent)));
+}
+@media (prefers-reduced-motion: reduce) {
+  .headline-link {
+    transition: none;
+  }
+}
+@keyframes globe-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }

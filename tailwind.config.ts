@@ -6,12 +6,18 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Light theme
-        paper: "#FAFBFD",
-        ink: "#0E1420",
-        // Dark theme
-        void: "#080B12",
-        charcoal: "#0F1620",
+        // Base colours are CSS variables (space-separated RGB channels) so the
+        // public site (navy and gold) and the CMS (warm) can each set their own.
+        // See globals.css. Opacity modifiers like text-ink/60 keep working.
+        paper: "rgb(var(--paper) / <alpha-value>)",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        void: "rgb(var(--void) / <alpha-value>)",
+        charcoal: "rgb(var(--charcoal) / <alpha-value>)",
+        navy: "rgb(var(--navy) / <alpha-value>)",
+        gold: "rgb(var(--gold) / <alpha-value>)",
+        live: "rgb(var(--live) / <alpha-value>)",
+        // Text on a solid accent fill (white on deep gold, navy on bright gold).
+        onsignal: "rgb(var(--on-accent) / <alpha-value>)",
         // Shared accents
         // Accent colors are CSS variables so they can differ per theme
         // (blue in light mode, gold in dark mode) — see globals.css.
@@ -23,13 +29,14 @@ const config: Config = {
         display: ["var(--font-display)", "sans-serif"],
         body: ["var(--font-body)", "sans-serif"],
         mono: ["var(--font-mono)", "monospace"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
       },
       backdropBlur: {
         xs: "2px",
         glass: "20px",
       },
       boxShadow: {
-        glass: "0 8px 32px rgba(15, 23, 42, 0.08)",
+        glass: "0 8px 32px rgb(11 26 51 / 0.08)",
         "glass-dark": "0 8px 40px rgba(0, 0, 0, 0.5)",
         glow: "0 0 40px rgb(var(--accent) / 0.35)",
         "glow-cyan": "0 0 40px rgb(var(--accent-2) / 0.3)",

@@ -46,13 +46,11 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="mx-4 mb-16 mt-6 md:mx-8">
-      <Reveal>
-        <span className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Contact Us</span>
-        <h1 className="font-display text-3xl font-bold text-ink dark:text-white">
-          We&apos;d like to hear from you
-        </h1>
-      </Reveal>
+    <div className="mx-4 mb-16 md:mx-8">
+      <header className="border-b border-ink/10 pb-6 dark:border-white/10">
+        <h1 className="font-display text-[2.4rem] font-extrabold leading-none tracking-[-0.03em] text-ink dark:text-white sm:text-5xl">Contact us</h1>
+        <p className="mt-3 font-serif text-[1.05rem] text-ink/65 dark:text-white/60">Story tips, corrections, partnerships or just a hello. We read everything.</p>
+      </header>
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.2fr]">
         <Reveal className="space-y-4">
@@ -148,7 +146,7 @@ export default function ContactPage() {
                 <button
                   type="submit"
                   disabled={sending}
-                  className="focus-ring flex items-center gap-2 rounded-full bg-gradient-to-r from-signal to-cyanDeep px-6 py-3 text-sm font-semibold text-white shadow-glow disabled:opacity-60"
+                  className="focus-ring flex items-center gap-2 rounded-full bg-gradient-to-r from-signal to-cyanDeep px-6 py-3 text-sm font-semibold text-onsignal shadow-glow disabled:opacity-60"
                 >
                   {sending ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                   {sending ? "Sending..." : "Send Message"}
