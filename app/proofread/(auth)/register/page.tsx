@@ -39,9 +39,9 @@ export default function ProofreadRegisterPage() {
 
   if (done) {
     return (
-      <div className="glass-strong rounded-glass p-8 text-center">
+      <div className="glass-strong rounded-[1.75rem] p-7 text-center sm:p-9">
         <CheckCircle2 size={32} className="mx-auto text-signal" />
-        <h1 className="mt-4 font-display text-xl font-bold text-white">Account created</h1>
+        <h1 className="headline mt-4 text-[1.5rem] leading-tight text-white">Account created</h1>
         <p className="mt-2 text-sm text-white/60">
           Check your email to verify your address. An admin also needs to approve your proofreader
           account — you&apos;ll get an email as soon as they do.
@@ -56,7 +56,7 @@ export default function ProofreadRegisterPage() {
         )}
         <Link
           href="/proofread/login"
-          className="focus-ring mt-6 inline-block rounded-full bg-signal px-6 py-2.5 text-sm font-semibold text-white"
+          className="lg-droplet focus-ring mt-6 inline-block rounded-full bg-signal px-6 py-2.5 text-sm font-bold text-onsignal"
         >
           Go to sign in
         </Link>
@@ -65,41 +65,39 @@ export default function ProofreadRegisterPage() {
   }
 
   return (
-    <div className="glass-strong rounded-glass p-8">
-      <Link href="/" className="flex items-center">
-        <BrandMark width={130} height={38} />
+    <div className="glass-strong rounded-[1.75rem] p-7 sm:p-9">
+      <Link href="/" aria-label="Buraaq Times home" className="focus-ring mb-6 inline-block rounded lg:hidden">
+        <BrandMark tone="ink" idle={false} className="aspect-[423/125] h-11 text-white" />
       </Link>
-      <p className="mt-1 font-mono text-xs uppercase tracking-widest text-white/40">
-        Proofreading desk — Registration
-      </p>
 
-      <h1 className="mt-6 font-display text-2xl font-bold text-white">Join as a proofreader</h1>
+      <p className="font-display text-sm font-bold text-gold">Proofreading desk</p>
+      <h1 className="headline mt-1.5 text-[1.9rem] leading-tight text-white">Join as a proofreader</h1>
       <p className="mt-1 text-sm text-white/50">
         Proofreaders check news and articles before they go live. An admin approves every new account.
       </p>
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         <div>
-          <label className="mb-1 block text-xs font-medium text-white/60">Full name</label>
+          <label className="mb-1.5 block text-sm font-medium text-white/75">Full name</label>
           <input
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="focus-ring w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-[0.95rem] text-white outline-none transition placeholder:text-white/30 focus:border-gold focus:ring-2 focus:ring-gold/25"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-white/60">Email</label>
+          <label className="mb-1.5 block text-sm font-medium text-white/75">Email</label>
           <input
             required
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="focus-ring w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-[0.95rem] text-white outline-none transition placeholder:text-white/30 focus:border-gold focus:ring-2 focus:ring-gold/25"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-white/60">
+          <label className="mb-1.5 block text-sm font-medium text-white/75">
             Password <span className="text-white/30">(min 8 characters)</span>
           </label>
           <input
@@ -108,22 +106,22 @@ export default function ProofreadRegisterPage() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="focus-ring w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-[0.95rem] text-white outline-none transition placeholder:text-white/30 focus:border-gold focus:ring-2 focus:ring-gold/25"
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-white/60">
+          <label className="mb-1.5 block text-sm font-medium text-white/75">
             About you <span className="text-white/30">(optional — your editing or language background)</span>
           </label>
           <textarea
             rows={3}
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            className="focus-ring w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-[0.95rem] text-white outline-none transition placeholder:text-white/30 focus:border-gold focus:ring-2 focus:ring-gold/25"
           />
         </div>
         <div>
-          <label className="mb-2 block text-xs font-medium text-white/60">
+          <label className="mb-2 block text-sm font-medium text-white/75">
             Also write for Buraaq Times? <span className="text-white/30">(optional)</span>
           </label>
           <div className="grid grid-cols-3 gap-2">
@@ -152,12 +150,12 @@ export default function ProofreadRegisterPage() {
           )}
         </div>
 
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        {error && <p className="rounded-xl bg-[#FF4D5E]/10 px-3.5 py-2.5 text-sm text-[#FF8A95]">{error}</p>}
 
         <button
           type="submit"
           disabled={loading}
-          className="focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-signal to-cyanDeep py-3 text-sm font-semibold text-white shadow-glow transition disabled:opacity-60"
+          className="lg-droplet focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-signal py-3.5 text-sm font-bold text-onsignal transition hover:brightness-105 disabled:opacity-60"
         >
           {loading ? <Loader2 size={16} className="animate-spin" /> : <UserPlus size={16} />}
           Request access

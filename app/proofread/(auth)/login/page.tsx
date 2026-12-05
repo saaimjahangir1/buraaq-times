@@ -87,9 +87,9 @@ export default function ProofreadLoginPage() {
 
   if (tempToken) {
     return (
-      <div className="glass-strong rounded-glass p-8">
+      <div className="glass-strong rounded-[1.75rem] p-7 sm:p-9">
         <ShieldCheck size={28} className="text-signal" />
-        <h1 className="mt-4 font-display text-2xl font-bold text-white">Two-factor code</h1>
+        <h1 className="headline mt-4 text-[1.75rem] leading-tight text-white">Two-factor code</h1>
         <p className="mt-2 text-sm text-white/50">
           Enter the 6-digit code from your authenticator app.
         </p>
@@ -102,13 +102,13 @@ export default function ProofreadLoginPage() {
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
             placeholder="000000"
-            className="focus-ring w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center font-mono text-lg tracking-[0.5em] text-white outline-none"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3.5 text-center font-mono text-xl tracking-[0.5em] text-white outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/25"
           />
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p className="rounded-xl bg-[#FF4D5E]/10 px-3.5 py-2.5 text-sm text-[#FF8A95]">{error}</p>}
           <button
             type="submit"
             disabled={loading || code.length !== 6}
-            className="focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-signal to-cyanDeep py-3 text-sm font-semibold text-white shadow-glow transition disabled:opacity-60"
+            className="lg-droplet focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-signal py-3.5 text-sm font-bold text-onsignal transition hover:brightness-105 disabled:opacity-60"
           >
             {loading ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
             Verify
@@ -130,15 +130,13 @@ export default function ProofreadLoginPage() {
   }
 
   return (
-    <div className="glass-strong rounded-glass p-8">
-      <Link href="/" className="flex items-center">
-        <BrandMark width={130} height={38} />
+    <div className="glass-strong rounded-[1.75rem] p-7 sm:p-9">
+      <Link href="/" aria-label="Buraaq Times home" className="focus-ring mb-6 inline-block rounded lg:hidden">
+        <BrandMark tone="ink" idle={false} className="aspect-[423/125] h-11 text-white" />
       </Link>
-      <p className="mt-1 font-mono text-xs uppercase tracking-widest text-white/40">
-        Proofreading desk
-      </p>
 
-      <h1 className="mt-6 font-display text-2xl font-bold text-white">Proofreader sign in</h1>
+      <p className="font-display text-sm font-bold text-gold">Proofreading desk</p>
+      <h1 className="headline mt-1.5 text-[1.9rem] leading-tight text-white">Proofreader sign in</h1>
       <p className="mt-1 text-sm text-white/50">Review and approve news and articles before they go live.</p>
       <p className="mt-2 text-xs text-white/35">
         This signs you in to the proofreading desk only. If you also write, sign in to the CMS separately.
@@ -146,18 +144,18 @@ export default function ProofreadLoginPage() {
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         <div>
-          <label className="mb-1 block text-xs font-medium text-white/60">Email</label>
+          <label className="mb-1.5 block text-sm font-medium text-white/75">Email</label>
           <input
             required
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="focus-ring w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-[0.95rem] text-white outline-none transition placeholder:text-white/30 focus:border-gold focus:ring-2 focus:ring-gold/25"
           />
         </div>
         <div>
           <div className="mb-1 flex items-center justify-between">
-            <label className="block text-xs font-medium text-white/60">Password</label>
+            <label className="block text-sm font-medium text-white/75">Password</label>
             <Link href="/cms/forgot-password" className="text-xs text-signal hover:underline">
               Forgot password?
             </Link>
@@ -167,7 +165,7 @@ export default function ProofreadLoginPage() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="focus-ring w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-[0.95rem] text-white outline-none transition placeholder:text-white/30 focus:border-gold focus:ring-2 focus:ring-gold/25"
           />
         </div>
 
@@ -186,12 +184,12 @@ export default function ProofreadLoginPage() {
           </span>
         </label>
 
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        {error && <p className="rounded-xl bg-[#FF4D5E]/10 px-3.5 py-2.5 text-sm text-[#FF8A95]">{error}</p>}
 
         <button
           type="submit"
           disabled={loading}
-          className="focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-signal to-cyanDeep py-3 text-sm font-semibold text-white shadow-glow transition disabled:opacity-60"
+          className="lg-droplet focus-ring flex w-full items-center justify-center gap-2 rounded-full bg-signal py-3.5 text-sm font-bold text-onsignal transition hover:brightness-105 disabled:opacity-60"
         >
           {loading ? <Loader2 size={16} className="animate-spin" /> : <SpellCheck size={16} />}
           Sign in
