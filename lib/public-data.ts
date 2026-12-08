@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "./prisma";
 import { Post, ContentType, CommentView } from "./types";
 import { htmlToParagraphs, formatViews, formatDate } from "./content-format";
+import { htmlToBlocks } from "./article-blocks";
 import { roleLabel, Role } from "./auth";
 
 interface PostRow {
@@ -110,7 +111,8 @@ export async function getPublicPost(type: ContentType, slug: string): Promise<Po
     where: publicWhere({ type, slug }),
     include,
   });
-  return row ? toPublicPost(row) : null;
+  // The formatted body is only needed on the article page itself.
+  return row ? { ...toPublicPost(row), blocks: htmlToBlocks(row.bodyHtml) } : null;
 }
 
 /**

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,7 +17,7 @@ import {
 import { Post, postHref, type CommentView } from "@/lib/types";
 import Comments from "./Comments";
 import ReadingAssistant from "./ReadingAssistant";
-import ParagraphWithVocab from "./ParagraphWithVocab";
+import { Block, tableOfContents, paragraphsToBlocks } from "./ArticleBody";
 import ProgressBar from "./ProgressBar";
 import FurtherReading from "./FurtherReading";
 import AdSlot from "./ads/AdSlot";
@@ -32,12 +32,6 @@ export interface ReaderPrefs {
   font: "body" | "display" | "serif";
   focus: boolean;
   highlightMode: boolean;
-}
-
-function sectionLabel(paragraph: string) {
-  const words = paragraph.split(/\s+/).filter(Boolean);
-  const label = words.slice(0, 4).join(" ");
-  return words.length > 4 ? `${label}…` : label || "Section";
 }
 
 // In-article ad placement: after the 3rd paragraph, and only in pieces long
@@ -179,6 +173,15 @@ export default function PostReader({
       setPendingReaction(null);
     }
   };
+
+  // The formatted body (headings, bold, lists…); older data falls back to plain paragraphs.
+  const blocks = useMemo(() => (post.blocks?.length ? post.blocks : paragraphsToBlocks(post.body)), [post.blocks, post.body]);
+  const toc = useMemo(() => tableOfContents(blocks), [blocks]);
+  // The in-article ad goes after the third paragraph, in longer pieces only.
+  const adAfter = useMemo(() => {
+    const paras = blocks.map((b, i) => (b.type === "p" ? i : -1)).filter((i) => i >= 0);
+    return paras.length >= MIN_PARAGRAPHS_FOR_IN_ARTICLE_AD ? paras[IN_ARTICLE_AD_AFTER] : -1;
+  }, [blocks]);
 
   const fontClass =
     prefs.font === "display" ? "font-display" : prefs.font === "serif" ? "font-serif" : "font-body";
@@ -353,13 +356,13 @@ export default function PostReader({
             <div className="sticky top-28 border-l-2 border-gold/50 pl-4">
               <p className="mb-3 font-display text-sm font-bold text-ink dark:text-white">On this page</p>
               <ul className="space-y-2 text-sm">
-                {post.body.slice(0, 8).map((p, i) => (
-                  <li key={i}>
+                {toc.map((t) => (
+                  <li key={t.index}>
                     <a
-                      href={`#section-${i}`}
-                      className="focus-ring block truncate rounded text-ink/60 transition hover:text-signal dark:text-white/60"
+                      href={`#section-${t.index}`}
+                      className="focus-ring line-clamp-2 rounded text-ink/60 transition hover:text-signal dark:text-white/60"
                     >
-                      {sectionLabel(p)}
+                      {t.label}
                     </a>
                   </li>
                 ))}
@@ -368,20 +371,20 @@ export default function PostReader({
           </aside>
         )}
 
-        <div className="mx-auto w-full" style={{ maxWidth: `${prefs.width}ch` }}>
+        <div className="mx-auto w-full min-w-0" style={{ maxWidth: `${prefs.width}ch` }}>
+          {/* break-words: a long address or word wraps instead of pushing the
+              page wider than the phone screen. */}
           <div
-            className={`${fontClass} ${prefs.highlightMode ? "selection:bg-signal/30" : ""} space-y-5 text-ink/85 dark:text-white/80`}
+            className={`${fontClass} ${prefs.highlightMode ? "selection:bg-signal/30" : ""} min-w-0 space-y-5 break-words text-ink/85 dark:text-white/80`}
             style={{ fontSize: prefs.fontSize, lineHeight: prefs.lineHeight }}
           >
-            {post.body.map((p, i) => (
-              <div id={`section-${i}`} key={i} className="scroll-mt-28">
-                <ParagraphWithVocab text={p} />
+            {blocks.map((b, i) => (
+              <Fragment key={i}>
+                <Block block={b} id={`section-${i}`} />
                 {/* One ad partway through longer pieces only — never right under the
                     headline or next to the Like/Save buttons. */}
-                {i === IN_ARTICLE_AD_AFTER && post.body.length >= MIN_PARAGRAPHS_FOR_IN_ARTICLE_AD && !prefs.focus && (
-                  <AdSlot slot={AD_SLOTS.inArticle} format="fluid" layout="in-article" minHeight={200} />
-                )}
-              </div>
+                {i === adAfter && !prefs.focus && <AdSlot slot={AD_SLOTS.inArticle} format="fluid" layout="in-article" minHeight={200} />}
+              </Fragment>
             ))}
           </div>
 

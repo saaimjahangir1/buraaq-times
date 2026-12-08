@@ -1,3 +1,4 @@
+import type { ArticleBlock } from "./article-blocks";
 export type ContentType = "news" | "article";
 
 export interface Post {
@@ -23,7 +24,10 @@ export interface Post {
   likeCount: number;
   saveCount: number;
   tags: string[];
+  /** Plain-text paragraphs (read aloud, AI tools, search). */
   body: string[];
+  /** The formatted body, only on the article page (see lib/article-blocks.ts). */
+  blocks?: ArticleBlock[];
 }
 
 export const postHref = (post: Pick<Post, "type" | "slug">) =>
