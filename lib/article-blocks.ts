@@ -23,7 +23,7 @@ export type ArticleBlock =
   | { type: "p"; align?: Align; content: Inline[] }
   | { type: "h2" | "h3" | "h4"; align?: Align; content: Inline[] }
   | { type: "quote"; paragraphs: Inline[][] }
-  | { type: "ul" | "ol"; items: Inline[][] }
+  | { type: "ul" | "ol"; items: Inline[][]; /** first number of a numbered list that continues an earlier one */ start?: number }
   | { type: "hr" }
   | { type: "img"; src: string; alt: string }
   | { type: "table"; rows: { header: boolean; cells: Inline[][] }[] }
@@ -321,7 +321,10 @@ function toBlocks(nodes: Node[], out: ArticleBlock[] = []): ArticleBlock[] {
       out.push({ type, align: alignOf(n.attrs), content: runs });
     } else if (tag === "ul" || tag === "ol") {
       const items = listItems(n);
-      if (items.length) out.push({ type: tag, items });
+      // Numbered points split up by paragraphs are saved as separate lists
+      // with start="2", start="3"…, so keep counting from there.
+      const start = tag === "ol" ? parseInt(n.attrs.start ?? "", 10) : NaN;
+      if (items.length) out.push({ type: tag, items, ...(Number.isFinite(start) && start !== 1 ? { start } : {}) });
     } else if (tag === "blockquote") {
       const inner = toBlocks(n.children, []);
       const paragraphs = inner

@@ -109,6 +109,7 @@ export function Block({ block, id }: { block: ArticleBlock; id?: string }) {
       return (
         <Tag
           id={id}
+          {...(block.type === "ol" && block.start !== undefined ? { start: block.start } : {})}
           className={`scroll-mt-28 space-y-2 pl-6 marker:text-signal ${Tag === "ol" ? "list-decimal marker:font-bold" : "list-disc"}`}
         >
           {block.items.map((it, i) => (
