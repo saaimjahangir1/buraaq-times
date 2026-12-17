@@ -48,8 +48,10 @@ export default function Hero({ post }: { post: Post }) {
     reduce
       ? {}
       : {
-          initial: { opacity: 0, y: 18 },
-          animate: { opacity: 1, y: 0 },
+          // Movement only, no fade: the headline and photo are what Google
+          // measures as the page's main content, so they show at once.
+          initial: { y: 14 },
+          animate: { y: 0 },
           transition: { duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] },
         };
 
@@ -65,8 +67,8 @@ export default function Hero({ post }: { post: Post }) {
         <motion.div
           className="absolute inset-0"
           style={{ x: photoX, y: photoY }}
-          initial={reduce ? false : { scale: 1.12, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
+          initial={reduce ? false : { scale: 1.08 }}
+          animate={{ scale: 1 }}
           transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
         >
           <Image src={post.image} alt="" fill priority className="object-cover" sizes="(max-width: 1024px) 100vw, 66vw" />

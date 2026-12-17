@@ -13,13 +13,31 @@ export default function Ticker({ posts, label, live = false }: { posts: Post[]; 
     const el = trackRef.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const tween = gsap.to(el, { xPercent: -50, duration: Math.max(24, posts.length * 7), ease: "none", repeat: -1 });
-    const pause = () => tween.pause();
-    const resume = () => tween.play();
+    // Only scroll while the ticker is on screen and the tab is visible.
+    let onScreen = true;
+    let hovered = false;
+    const update = () => (onScreen && !hovered && !document.hidden ? tween.play() : tween.pause());
+    const io = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      update();
+    });
+    io.observe(el);
+    document.addEventListener("visibilitychange", update);
+    const pause = () => {
+      hovered = true;
+      update();
+    };
+    const resume = () => {
+      hovered = false;
+      update();
+    };
     el.addEventListener("mouseenter", pause);
     el.addEventListener("mouseleave", resume);
     el.addEventListener("focusin", pause);
     el.addEventListener("focusout", resume);
     return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", update);
       tween.kill();
       el.removeEventListener("mouseenter", pause);
       el.removeEventListener("mouseleave", resume);

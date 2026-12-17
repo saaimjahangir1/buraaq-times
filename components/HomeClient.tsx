@@ -24,8 +24,8 @@ function TopStories({ posts, type }: { posts: Post[]; type: ContentType }) {
         {posts.map((p, i) => (
           <motion.div
             key={p.slug}
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ x: 12 }}
+            animate={{ x: 0 }}
             transition={{ duration: 0.55, delay: 0.35 + i * 0.08, ease: [0.2, 0.7, 0.2, 1] }}
             className="py-2.5 first:pt-1 last:pb-0"
           >
@@ -68,7 +68,8 @@ export default function HomeClient({ posts: allPosts }: { posts: Post[] }) {
         <ContentSwitch value={mode} onChange={setMode} />
       </div>
 
-      <AnimatePresence mode="wait">
+      {/* initial={false}: the first view shows at once; only switching News/Articles fades. */}
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={mode}
           initial={{ opacity: 0 }}

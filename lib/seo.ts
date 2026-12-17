@@ -4,7 +4,9 @@ import { Post, postHref } from "./types";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://buraaqtimes.com").replace(/\/+$/, "");
 export const SITE_NAME = "Buraaq Times";
 export const SITE_DESCRIPTION =
-  "Buraaq Times brings you breaking news, in-depth articles and fresh perspectives on politics, technology, business, sports and more.";
+  "Breaking news from Pakistan and the world, with in-depth articles and explainers on politics, business, technology, sports and education.";
+/** The home page's title in search results: what the site is, in a few words. */
+export const SITE_TITLE = "Buraaq Times — Pakistan & World News and Analysis";
 export const LOGO_URL = `${SITE_URL}/logo.jpg`;
 export const RSS_PATH = "/feed.xml";
 
@@ -139,6 +141,8 @@ export function siteJsonLd() {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       name: SITE_NAME,
+      // Helps Google show "Buraaq Times" as the site name above results.
+      alternateName: ["BuraaqTimes", "buraaqtimes.com"],
       url: `${SITE_URL}/`,
       description: SITE_DESCRIPTION,
       inLanguage: "en",

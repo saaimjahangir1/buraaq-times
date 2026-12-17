@@ -12,7 +12,7 @@ import LiquidGlassFx from "@/components/LiquidGlassFx";
 import Script from "next/script";
 import { ADSENSE_CLIENT } from "@/lib/ads";
 
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/seo";
+import { SITE_TITLE, SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/seo";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 
 // Site-ownership codes from Google Search Console and Bing Webmaster Tools
@@ -23,7 +23,7 @@ const BING_VERIFICATION = process.env.BING_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME} — Journalism, Reimagined`, template: `%s | ${SITE_NAME}` },
+  title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   // Installable as a home-screen app (iPhone/iPad need this for notifications).
@@ -46,17 +46,26 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Journalism, Reimagined`,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Journalism, Reimagined`,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
-  icons: { icon: "/favicon.png" },
+  // A square "B" icon that stays readable at the small sizes Google and
+  // browser tabs use (the wordmark was unreadable there).
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon.png", type: "image/png", sizes: "96x96" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   // AdSense site-ownership check (the "meta tag" option in AdSense → Sites).
   ...(ADSENSE_CLIENT ? { other: { "google-adsense-account": ADSENSE_CLIENT } } : {}),
 };
@@ -97,7 +106,9 @@ export default async function RootLayout({
           <Script
             id="adsense"
             async
-            strategy="afterInteractive"
+            // After the page has finished loading, so ads never slow down the
+            // first view of a story.
+            strategy="lazyOnload"
             crossOrigin="anonymous"
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
           />

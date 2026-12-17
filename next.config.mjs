@@ -31,6 +31,14 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Logo, icons and fonts in /public: cache for a week (they rarely change),
+      // and keep using the old copy for a day while a new one is fetched.
+      {
+        // (The pattern form from the Next.js docs. Next keeps its own longer
+        // caching for its /_next/static files whatever is set here.)
+        source: "/:all*(png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+      },
       // Signed-in API answers must never be stored by browsers or proxies.
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }] },
     ];
@@ -52,12 +60,18 @@ const nextConfig = {
     },
   },
   images: {
-    // Next.js's built-in image optimizer (/_next/image) is switched off: Next 14
-    // has critical security holes in it (remote code execution and denial of
-    // service) that are only fixed in Next 16. Images are still shown normally —
-    // uploads are already resized/cropped by the site itself when uploaded.
-    // Turn this back on after the Next.js 16 upgrade.
-    unoptimized: true,
+    // Picture resizing (smaller WebP files sized to each screen):
+    //  - On Vercel (buraaqtimes.com) it's done by Vercel's own image service,
+    //    which runs on Vercel's servers, not in this app's Next.js code, so the
+    //    Next 14 image-optimizer security holes don't apply there.
+    //  - On the VPS it stays off, because there the optimizer would be Next
+    //    14's own code. Turn it on everywhere after the Next.js 16 upgrade.
+    // VERCEL is set automatically during Vercel builds.
+    unoptimized: !process.env.VERCEL,
+    formats: ["image/webp"],
+    // Story pictures keep their address when replaced only rarely; a week of
+    // caching for resized copies keeps pages fast without serving stale art for long.
+    minimumCacheTTL: 604800,
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },

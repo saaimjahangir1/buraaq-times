@@ -40,8 +40,8 @@ export default function BrandMark({
           aria-hidden="true"
           className="absolute inset-0 bg-current"
           style={{
-            WebkitMaskImage: "url(/brand-mark.png)",
-            maskImage: "url(/brand-mark.png)",
+            WebkitMaskImage: "url(/brand-mark-640.webp)",
+            maskImage: "url(/brand-mark-640.webp)",
             WebkitMaskSize: "contain",
             maskSize: "contain",
             WebkitMaskRepeat: "no-repeat",
@@ -59,7 +59,7 @@ export default function BrandMark({
       className={`relative inline-block shrink-0 overflow-hidden ${idle ? "brand-mark-idle" : ""} ${className ?? ""}`}
       style={sizeStyle}
     >
-      <Image src="/brand-mark.png" alt="Buraaq Times" fill className="object-contain" priority />
+      <Image src="/brand-mark.png" alt="Buraaq Times" fill sizes="240px" className="object-contain" priority />
     </span>
   );
 }

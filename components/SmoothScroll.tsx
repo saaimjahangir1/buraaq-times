@@ -7,7 +7,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export default function SmoothScroll() {
   useEffect(() => {
+    // Mouse and trackpad only: phones and tablets already scroll smoothly, and
+    // Lenis would only add a frame loop that runs the whole time.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
     gsap.registerPlugin(ScrollTrigger);
 
