@@ -7,6 +7,7 @@ import { postFieldsSchema, fieldsToPostUpdate } from "@/lib/post-fields";
 import { editorPatchDecision, isOpenReview } from "@/lib/proofread-policy";
 import { latestReviewFor, releaseStaleClaims, serializeReviewForEditor } from "@/lib/proofread";
 import { notifyNewPostsSafely } from "@/lib/push-notify";
+import { refreshPublicSite } from "@/lib/public-cache";
 
 const updateSchema = postFieldsSchema.extend({
   status: z.enum(["DRAFT", "PUBLISHED", "SCHEDULED", "ARCHIVED"]).optional(),
@@ -72,6 +73,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     if (decision.closeReview && latest) {
       await prisma.postReview.updateMany({ where: { id: latest.id, status: "REJECTED" }, data: { status: "DISMISSED" } });
     }
+    refreshPublicSite();
     return NextResponse.json({ post });
   }
 
@@ -138,6 +140,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     }
   }
 
+  refreshPublicSite();
   return NextResponse.json({ post });
 }
 
@@ -163,5 +166,6 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   }
 
   await prisma.post.delete({ where: { id: params.id } });
+  refreshPublicSite();
   return NextResponse.json({ ok: true });
 }

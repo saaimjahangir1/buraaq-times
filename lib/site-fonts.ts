@@ -31,15 +31,18 @@ export const mono = localFont({
   ],
   variable: "--font-mono",
   display: "swap",
+  // Small labels only: not worth competing with the lead photo for bandwidth
+  // on a phone's first load.
+  preload: false,
   adjustFontFallback: false,
 });
 
-/** IBM Plex Serif — story headlines and reading text. Regular, Italic, Bold. */
+/** IBM Plex Serif — story headlines and reading text. Regular, Italic, Bold (woff2, about a quarter smaller than woff). */
 export const serif = localFont({
   src: [
-    { path: "./fonts/ibm-plex-serif-latin-regular.woff", weight: "400", style: "normal" },
-    { path: "./fonts/ibm-plex-serif-latin-italic.woff", weight: "400", style: "italic" },
-    { path: "./fonts/ibm-plex-serif-latin-bold.woff", weight: "700", style: "normal" },
+    { path: "./fonts/ibm-plex-serif-latin-regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-serif-latin-italic.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/ibm-plex-serif-latin-bold.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-serif",
   display: "swap",

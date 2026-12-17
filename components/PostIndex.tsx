@@ -2,16 +2,21 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { Clock } from "lucide-react";
 import PostCard from "@/components/PostCard";
 import { CATEGORIES, ContentType, Post, postHref } from "@/lib/types";
 
 export default function PostIndex({ type, initialPosts }: { type: ContentType; initialPosts: Post[] }) {
-  const params = useSearchParams();
-  const initial = params.get("category");
-  const [active, setActive] = useState<string | null>(initial ? CATEGORIES.find((c) => c.toLowerCase() === initial) ?? null : null);
+  // The list is part of the page's HTML, so it shows before any JavaScript runs.
+  // A ?category= link narrows it once the page is live (reading the address with
+  // useSearchParams would instead leave the list out of the HTML entirely).
+  const [active, setActive] = useState<string | null>(null);
+  const [switched, setSwitched] = useState(false); // fade only when the reader changes section
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("category");
+    if (wanted) setActive(CATEGORIES.find((c) => c.toLowerCase() === wanted.toLowerCase()) ?? null);
+  }, []);
 
   const ofType = useMemo(() => initialPosts.filter((p) => p.type === type), [initialPosts, type]);
   const posts = useMemo(() => ofType.filter((p) => !active || p.category === active), [ofType, active]);
@@ -21,6 +26,7 @@ export default function PostIndex({ type, initialPosts }: { type: ContentType; i
 
   const select = (c: string | null) => {
     setActive(c);
+    setSwitched(true);
     const url = new URL(window.location.href);
     if (c) url.searchParams.set("category", c.toLowerCase());
     else url.searchParams.delete("category");
@@ -56,7 +62,7 @@ export default function PostIndex({ type, initialPosts }: { type: ContentType; i
         ))}
       </div>
 
-      <div key={active ?? "all"} className="mt-8 animate-[fade-in_0.35s_ease-out]">
+      <div key={active ?? "all"} className={`mt-8 ${switched ? "animate-[fade-in_0.35s_ease-out]" : ""}`}>
         {lead ? (
           <Link
             href={postHref(lead)}

@@ -7,6 +7,7 @@ import { approvalOutcome, isLiveStatus } from "@/lib/proofread-policy";
 import { releaseStaleClaims, tellEditorAboutDecision } from "@/lib/proofread";
 import { notifyNewPostsSafely } from "@/lib/push-notify";
 import { isBlobUrl } from "@/lib/blob-storage";
+import { refreshPublicSite } from "@/lib/public-cache";
 
 // Approve/reject also email the editor.
 export const maxDuration = 30;
@@ -218,6 +219,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       await tellEditorAboutDecision(id);
       // Approved and live now → tell readers who turned on notifications.
       await notifyNewPostsSafely();
+      refreshPublicSite();
       return NextResponse.json({ ok: true, decision: "APPROVED" });
     }
 

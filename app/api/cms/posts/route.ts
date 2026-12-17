@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireApprovedUser, isNextResponse } from "@/lib/cms-guard";
 import { canAccessType } from "@/lib/auth";
 import { notifyNewPostsSafely } from "@/lib/push-notify";
+import { refreshPublicSite } from "@/lib/public-cache";
 
 const createSchema = z.object({
   type: z.enum(["news", "article"]),
@@ -175,5 +176,6 @@ export async function POST(req: NextRequest) {
   // Published straight away → tell readers who turned on notifications.
   if (post.status === "PUBLISHED") await notifyNewPostsSafely();
 
+  refreshPublicSite();
   return NextResponse.json({ post });
 }

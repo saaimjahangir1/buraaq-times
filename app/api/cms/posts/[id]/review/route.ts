@@ -11,6 +11,7 @@ import {
   releaseStaleClaims,
   serializeReviewForEditor,
 } from "@/lib/proofread";
+import { refreshPublicSite } from "@/lib/public-cache";
 
 // Emailing every proofreader can take a few seconds.
 export const maxDuration = 30;
@@ -114,6 +115,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
 
   const emailed = isNewSubmission ? await emailProofreadersAboutSubmission(reviewId) : { sent: 0 };
 
+  refreshPublicSite();
   return NextResponse.json({
     ok: true,
     postStatus: live ? post!.status : "IN_REVIEW",
@@ -162,5 +164,6 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   }
 
   const fresh = await prisma.post.findUnique({ where: { id: post!.id }, select: { status: true } });
+  refreshPublicSite();
   return NextResponse.json({ ok: true, postStatus: fresh?.status ?? post!.status });
 }

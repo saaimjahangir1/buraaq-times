@@ -163,7 +163,7 @@ export default function NotifyBell() {
         <div
           role="dialog"
           aria-label="Story notifications"
-          className="rounded-2xl border border-black/10 bg-paper/95 p-4 text-left shadow-[0_12px_40px_-8px_rgba(0,0,0,0.45)] backdrop-blur-xl dark:border-signal/20 dark:bg-charcoal/95"
+          className="rounded-2xl border border-black/10 bg-paper/95 p-4 text-left shadow-[0_12px_40px_-8px_rgba(0,0,0,0.45)] md:backdrop-blur-xl dark:border-signal/20 dark:bg-charcoal/95"
         >
           <div className="flex items-start justify-between gap-3">
             <div>

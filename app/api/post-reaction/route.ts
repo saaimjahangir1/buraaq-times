@@ -1,9 +1,40 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
-import { getOrCreateVisitorId } from "@/lib/visitor";
+import { getOrCreateVisitorId, getVisitorId } from "@/lib/visitor";
 
 const VALID_TYPES = ["LIKE", "SAVE"] as const;
+
+/**
+ * This reader's own state on a story: whether they liked/saved it and how they
+ * voted on its comments. Story pages are cached for everyone, so the browser
+ * asks for this after the page has shown. Never cached.
+ */
+export async function GET(req: NextRequest) {
+  const none = NextResponse.json({ liked: false, saved: false, votes: {} }, { headers: { "Cache-Control": "private, no-store" } });
+  const visitorId = getVisitorId();
+  const type = req.nextUrl.searchParams.get("type");
+  const slug = req.nextUrl.searchParams.get("slug");
+  if (!visitorId || (type !== "news" && type !== "article") || !slug || slug.length > 200) return none;
+
+  const post = await prisma.post.findFirst({ where: { type, slug }, select: { id: true } });
+  if (!post) return none;
+  const [reactions, votes] = await Promise.all([
+    prisma.postReaction.findMany({ where: { postId: post.id, visitorId }, select: { type: true } }),
+    prisma.commentReaction.findMany({
+      where: { visitorId, type: { in: ["LIKE", "DISLIKE"] }, comment: { postId: post.id } },
+      select: { commentId: true, type: true },
+    }),
+  ]);
+  return NextResponse.json(
+    {
+      liked: reactions.some((r) => r.type === "LIKE"),
+      saved: reactions.some((r) => r.type === "SAVE"),
+      votes: Object.fromEntries(votes.map((v) => [v.commentId, v.type])),
+    },
+    { headers: { "Cache-Control": "private, no-store" } }
+  );
+}
 
 export async function POST(req: NextRequest) {
   const { ok } = await rateLimit(`reaction:${clientIp(req)}`, 30, 60_000);

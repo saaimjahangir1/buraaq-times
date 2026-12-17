@@ -370,12 +370,20 @@ export default function Comments({
   type,
   slug,
   initial,
+  myVotes,
 }: {
   type: "news" | "article";
   slug: string;
   initial: CommentView[];
+  /** This reader's earlier votes, loaded after the (cached) page has shown. */
+  myVotes?: Record<string, "LIKE" | "DISLIKE">;
 }) {
   const [threads, setThreads] = useState<CommentView[]>(initial);
+  useEffect(() => {
+    if (!myVotes || !Object.keys(myVotes).length) return;
+    const mark = (c: CommentView): CommentView => (myVotes[c.id] && !c.myVote ? { ...c, myVote: myVotes[c.id] } : c);
+    setThreads((ts) => ts.map((t) => ({ ...mark(t), replies: t.replies.map(mark) })));
+  }, [myVotes]);
   const [sort, setSort] = useState<Sort>("recent");
   const [shown, setShown] = useState(PAGE);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});

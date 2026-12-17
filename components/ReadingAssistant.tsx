@@ -196,7 +196,7 @@ export default function ReadingAssistant({
       const t = Math.min(window.scrollY * 0.04, 220);
       y.set(96 + t);
     };
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [y]);
 

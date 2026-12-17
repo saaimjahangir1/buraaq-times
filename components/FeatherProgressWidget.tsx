@@ -131,7 +131,7 @@ export default function FeatherProgressWidget({ trendingPosts }: { trendingPosts
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -14, scale: 0.96 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
-              className="fixed right-4 top-[76px] z-[93] w-[360px] overflow-hidden rounded-2xl border border-signal/20 bg-charcoal/95 shadow-[0_0_40px_-8px_rgba(47,107,255,0.45)] backdrop-blur-xl md:right-8"
+              className="fixed right-4 top-[76px] z-[93] w-[360px] overflow-hidden rounded-2xl border border-signal/20 bg-charcoal/95 shadow-[0_0_40px_-8px_rgba(47,107,255,0.45)] md:backdrop-blur-xl md:right-8"
             >
               <div className="relative border-b border-white/10 bg-gradient-to-r from-signal/15 via-transparent to-cyan/15 px-4 py-3">
                 <div className="flex items-center justify-between">

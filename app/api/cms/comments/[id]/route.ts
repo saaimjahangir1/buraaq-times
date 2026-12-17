@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireApprovedUser, isNextResponse } from "@/lib/cms-guard";
+import { refreshStory } from "@/lib/public-cache";
 
 const schema = z.object({ status: z.enum(["PENDING", "APPROVED", "REJECTED", "SPAM"]) });
 
@@ -24,6 +25,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     // comment isn't hidden by the next single report.
     data: parsed.data.status === "APPROVED" ? { status: "APPROVED", reportCount: 0 } : { status: parsed.data.status },
   });
+  refreshStory(comment.post.type, comment.post.slug);
   return NextResponse.json({ comment: updated });
 }
 
@@ -38,5 +40,6 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   }
 
   await prisma.comment.delete({ where: { id: params.id } });
+  refreshStory(comment.post.type, comment.post.slug);
   return NextResponse.json({ ok: true });
 }

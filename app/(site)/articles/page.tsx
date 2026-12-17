@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import PostIndex from "@/components/PostIndex";
 import type { Metadata } from "next";
 import { getPublishedPosts } from "@/lib/public-data";
@@ -14,9 +13,5 @@ export const revalidate = 60;
 
 export default async function ArticlesIndexPage() {
   const posts = await getPublishedPosts("article");
-  return (
-    <Suspense>
-      <PostIndex type="article" initialPosts={posts} />
-    </Suspense>
-  );
+  return <PostIndex type="article" initialPosts={posts} />;
 }

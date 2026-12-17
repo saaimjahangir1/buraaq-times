@@ -358,6 +358,39 @@ body::before {
   }
 }
 
+/* Phones and tablets: the same glass, without the live blur. A backdrop blur
+   is redrawn whenever anything near it changes, and with dozens of cards on a
+   page that redraw is what made taps feel slow on phones (INP). The page behind
+   the cards is a smooth colour wash, so a slightly denser tint looks the same. */
+@media (hover: none), (pointer: coarse), (max-width: 767px) {
+  .glass,
+  .glass-strong,
+  .glass-pill,
+  .glass-media,
+  .lg-refract[data-lg-ready] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  :root {
+    --lg-a: 0.72;
+    --lg-strong-base: rgb(255 255 255 / 0.94);
+  }
+  .dark {
+    --lg-a: 0.07;
+    --lg-strong-base: rgb(14 26 50 / 0.94);
+  }
+  .glass-media {
+    background-color: rgb(10 14 22 / 0.62);
+  }
+  /* The pointer-following sheen has no pointer to follow here. */
+  .glass::after,
+  .glass-strong::after,
+  .glass-pill::after,
+  .glass-media::after {
+    display: none;
+  }
+}
+
 /* "Increase contrast": crisper edges. */
 @media (prefers-contrast: more) {
   :root {

@@ -76,6 +76,30 @@ export default function PostReader({
   const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // This reader's own Like/Save and comment votes. The page itself is cached for
+  // everyone, so these arrive after it has shown (once the browser is idle).
+  const [myVotes, setMyVotes] = useState<Record<string, "LIKE" | "DISLIKE">>({});
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      fetch(`/api/post-reaction?type=${post.type}&slug=${encodeURIComponent(post.slug)}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { liked?: boolean; saved?: boolean; votes?: Record<string, "LIKE" | "DISLIKE"> } | null) => {
+          if (cancelled || !d) return;
+          if (d.liked) setLiked(true);
+          if (d.saved) setSaved(true);
+          if (d.votes && Object.keys(d.votes).length) setMyVotes(d.votes);
+        })
+        .catch(() => {});
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(load, { timeout: 2500 });
+    else setTimeout(load, 600);
+    return () => {
+      cancelled = true;
+    };
+  }, [post.type, post.slug]);
+
   // Fire-and-forget view tracking — best effort, never blocks rendering.
   useEffect(() => {
     fetch("/api/track-view", {
@@ -444,7 +468,7 @@ export default function PostReader({
           {/* Comments */}
           {!prefs.focus && (
             <div className="mt-10">
-              <Comments type={post.type as "news" | "article"} slug={post.slug} initial={initialComments} />
+              <Comments type={post.type as "news" | "article"} slug={post.slug} initial={initialComments} myVotes={myVotes} />
             </div>
           )}
         </div>

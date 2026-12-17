@@ -127,6 +127,8 @@ export function startLiquidGlass(): () => void {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const reduceTransparency = window.matchMedia("(prefers-reduced-transparency: reduce)");
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  // Phones and tablets get neither effect, so don't watch the page for them.
+  if (!finePointer.matches) return () => {};
   const cleanups: (() => void)[] = [];
 
   /* ---------- 1. Pointer light ---------- */
