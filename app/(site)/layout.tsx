@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FeatherProgressWidget from "@/components/FeatherProgressWidget";
 import { getPublishedPosts } from "@/lib/public-data";
-import AmbientSceneLoader from "@/components/AmbientSceneLoader";
+import WorldWire from "@/components/WorldWire";
 import SmoothScroll from "@/components/SmoothScroll";
 import LiquidGlassFx from "@/components/LiquidGlassFx";
 import Script from "next/script";
@@ -87,7 +87,7 @@ export default async function RootLayout({
         <ThemeProvider>
           <SmoothScroll />
           <LiquidGlassFx />
-          <AmbientSceneLoader />
+          <WorldWire />
           <FeatherProgressWidget trendingPosts={trending} />
           <Navbar />
           <main className="pt-28 sm:pt-32">

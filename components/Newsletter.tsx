@@ -37,7 +37,7 @@ export default function Newsletter() {
   };
 
   return (
-    <section className="relative isolate overflow-hidden rounded-[2rem] bg-navy text-white shadow-[0_40px_80px_-40px_rgb(6_12_24/0.6)] ring-1 ring-white/10">
+    <section className="relative isolate overflow-hidden rounded-[2rem] bg-navy text-white shadow-[0_40px_80px_-40px_rgb(var(--void)/0.6)] ring-1 ring-white/10">
       {/* Warm light from the globe side */}
       <div aria-hidden="true" className="absolute -right-24 top-1/2 -z-10 h-[34rem] w-[34rem] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(242_181_58/0.22),transparent_65%)]" />
       <div className="grid items-center lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -95,7 +95,7 @@ export default function Newsletter() {
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="lg-droplet focus-ring flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-bold text-[#0B1A33] transition hover:brightness-105 disabled:opacity-60"
+                  className="lg-droplet focus-ring flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-bold text-ink transition hover:brightness-105 disabled:opacity-60"
                 >
                   {status === "sending" && <Loader2 size={15} className="animate-spin" />}
                   Subscribe
@@ -139,11 +139,7 @@ function GlobeSlot() {
     <div ref={ref} className="absolute inset-0">
       {/* Still picture until (or instead of) the 3D globe */}
       <div
-        className={`absolute left-1/2 top-1/2 aspect-square h-[70%] max-h-[330px] -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_80px_rgb(242_181_58/0.15)] transition-opacity duration-700 ${show ? "opacity-0" : "opacity-100"}`}
-        style={{
-          backgroundImage: "radial-gradient(rgb(242 181 58 / 0.5) 1px, transparent 1.5px), radial-gradient(circle at 35% 30%, #173264, #0A1A38 70%)",
-          backgroundSize: "9px 9px, 100% 100%",
-        }}
+        className={`absolute left-1/2 top-1/2 aspect-square h-[70%] max-h-[330px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(rgb(242_181_58/0.5)_1px,transparent_1.5px),radial-gradient(circle_at_35%_30%,#173264,#0A1A38_70%)] bg-[length:9px_9px,100%_100%] shadow-[0_0_80px_rgb(242_181_58/0.15)] transition-opacity dark:bg-[radial-gradient(rgb(242_181_58/0.5)_1px,transparent_1.5px),radial-gradient(circle_at_35%_30%,#2A2A2D,#121213_70%)] duration-700 ${show ? "opacity-0" : "opacity-100"}`}
       />
       {show ? (
         <div className="absolute inset-0 animate-[globe-in_1s_ease-out_both]">

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import LegalPage from "@/components/legal/LegalPage";
+import LegalPage, { type LegalPoint } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -11,10 +11,19 @@ export const metadata: Metadata = {
 const UPDATED = "27 October 2026";
 const CONTACT_EMAIL = "theburaaqtimes@gmail.com";
 
+// Taken from the policy itself. If you change a section, check its line here.
+const IN_SHORT: LegalPoint[] = [
+  { title: "Your email stays private", text: "If you comment, your name is shown but your email address is never published.", section: 1 },
+  { title: "We don't sell your information", text: "We use it to run the site, reply to you and send the briefing if you signed up.", section: 3 },
+  { title: "You control the ads", text: "You can turn off personalised advertising from Google at any time.", section: 4 },
+  { title: "You can ask us to delete it", text: "Email us to see, correct or delete personal information we hold about you.", section: 7 },
+];
+
 export default function PrivacyPage() {
   return (
     <LegalPage
-      eyebrow="Legal"
+      path="/privacy"
+      points={IN_SHORT}
       title="Privacy Policy"
       updated={UPDATED}
       intro={

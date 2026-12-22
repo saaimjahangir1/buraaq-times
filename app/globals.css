@@ -2,14 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+/* Fallbacks only. :where() keeps them weaker than the real font files that
+   lib/site-fonts.ts sets on <html>; a plain :root here overrode those, and
+   readers saw their system font instead. */
+:where(:root) {
   --font-display: "Plus Jakarta Sans", sans-serif;
   --font-body: "Inter", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
 }
 
 /* ==========================================================================
-   Colour — navy and gold, in both themes
+   Colour — navy and gold in light mode, matte black and gold in dark mode
    --------------------------------------------------------------------------
    Space-separated RGB channels so Tailwind's /opacity modifiers keep working
    (bg-signal/10, text-ink/60). The CMS (.cms-warm) sets its own values below.
@@ -35,12 +38,17 @@
 }
 
 .dark {
-  --ink: 11 26 51;
+  /* Matte black: neutral greys only, no blue anywhere. --navy is the "solid
+     block" colour, so in dark mode it becomes a raised black. */
+  --ink: 17 17 18;        /* #111112 text on gold and white */
+  --void: 14 14 15;       /* #0E0E0F page */
+  --charcoal: 24 24 26;   /* #18181A menus, panels */
+  --navy: 22 22 24;       /* #161618 solid blocks */
   --accent: 242 181 58;   /* #F2B53A bright gold */
   --gold: 242 181 58;
   --accent-2: 255 208 110;
   --accent-2-deep: 196 138 20;
-  --on-accent: 11 26 51;  /* navy text on gold */
+  --on-accent: 17 17 18;  /* black text on gold */
   --live: 255 77 94;
 }
 
@@ -68,7 +76,7 @@ body {
 }
 
 .dark body {
-  @apply bg-void/95 text-white;
+  @apply bg-void text-white;
 }
 
 /* ==========================================================================
@@ -127,27 +135,28 @@ body {
 
 .dark {
   --lg-a: 0.06;
-  --lg-strong-base: rgb(14 26 50 / 0.62);
+  --lg-strong-base: rgb(26 26 28 / 0.72);
   --lg-blur: 22px;
-  --lg-sat: 140%;
-  --lg-bright: 1.1;
+  --lg-sat: 120%;
+  --lg-bright: 1;
   --lg-refract-blur: 4px;
-  --lg-refract-fill: rgb(14 26 50 / 0.5);
+  --lg-refract-fill: rgb(26 26 28 / 0.6);
   --lg-outline: rgb(255 255 255 / 0.09);
-  --lg-rim-hi: rgb(255 255 255 / 0.5);
-  --lg-rim-lo: rgb(255 255 255 / 0.12);
-  --lg-inner: rgb(255 255 255 / 0.16);
+  /* Matte, not glossy: a much quieter rim and highlight than light mode. */
+  --lg-rim-hi: rgb(255 255 255 / 0.2);
+  --lg-rim-lo: rgb(255 255 255 / 0.07);
+  --lg-inner: rgb(255 255 255 / 0.06);
   --lg-inner-shade: rgb(0 0 0 / 0.35);
-  --lg-sheen: rgb(255 255 255 / 0.11);
+  --lg-sheen: rgb(255 255 255 / 0.05);
   --lg-drop:
     0 1px 2px rgb(0 0 0 / 0.4),
     0 18px 44px -16px rgb(0 0 0 / 0.75),
-    0 30px 80px -40px rgb(2 6 16 / 0.9);
-  --lg-wash-1: rgb(var(--gold) / 0.07);
-  --lg-wash-2: rgb(40 82 170 / 0.16);
+    0 30px 80px -40px rgb(0 0 0 / 0.9);
+  --lg-wash-1: rgb(var(--gold) / 0.045);
+  --lg-wash-2: rgb(255 255 255 / 0.025);
 }
 
-/* Ambient colour wash — fixed behind the page (and behind the 3D scene) */
+/* Ambient colour wash — fixed behind the page (and behind the world map) */
 body::before {
   content: "";
   position: fixed;
@@ -272,6 +281,10 @@ body::before {
     0 20px 50px -20px rgb(0 0 0 / 0.55);
 }
 
+.dark .glass-media {
+  background-color: rgb(14 14 15 / 0.42);
+}
+
 /* Controls with edge lensing switched on (lib/liquid-glass.ts sets
    data-lg-ready): clearer glass, so the bending of what's behind shows. */
 .lg-refract[data-lg-ready] {
@@ -342,7 +355,7 @@ body::before {
   .dark .glass,
   .dark .glass-strong,
   .dark .glass-pill {
-    background-color: rgb(17 23 34 / 0.97);
+    background-color: rgb(24 24 26 / 0.97);
   }
   .glass-media {
     background-color: rgb(10 14 22 / 0.85);
@@ -377,10 +390,13 @@ body::before {
   }
   .dark {
     --lg-a: 0.07;
-    --lg-strong-base: rgb(14 26 50 / 0.94);
+    --lg-strong-base: rgb(24 24 26 / 0.95);
   }
   .glass-media {
     background-color: rgb(10 14 22 / 0.62);
+  }
+  .dark .glass-media {
+    background-color: rgb(14 14 15 / 0.66);
   }
   /* The pointer-following sheen has no pointer to follow here. */
   .glass::after,
@@ -413,7 +429,7 @@ body::before {
   .dark .glass,
   .dark .glass-strong,
   .dark .glass-pill {
-    background-color: rgb(17 23 34 / 0.92);
+    background-color: rgb(24 24 26 / 0.92);
   }
 }
 
@@ -520,6 +536,7 @@ body::before {
   --ink: 14 20 32;
   --void: 8 11 18;
   --charcoal: 15 22 32;
+  --navy: 16 37 72;
   --on-accent: 255 255 255;
   --lg-inner-shade: rgb(14 20 32 / 0.06);
   background-color: #e7dfd2;
@@ -545,6 +562,9 @@ body::before {
 }
 
 .dark .cms-warm {
+  --lg-bright: 1.1;
+  --lg-inner: rgb(255 255 255 / 0.16);
+  --lg-sheen: rgb(255 255 255 / 0.11);
   --lg-refract-fill: rgb(19 25 37 / 0.46);
   --on-accent: 0 0 0;
   background-color: #14110d;
@@ -682,7 +702,7 @@ html:not(.dark) .cms-warm .hover\:text-signal:hover:not(.dark .hover\:text-signa
 }
 .dark .select-menu {
   border-color: rgb(255 255 255 / 0.1);
-  background: rgb(24 29 40 / 0.97);
+  background: rgb(28 28 30 / 0.98);
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.4),
     0 18px 44px -10px rgb(0 0 0 / 0.7);
@@ -798,27 +818,166 @@ html:not(.dark) .cms-warm .hover\:text-signal:hover:not(.dark .hover\:text-signa
 }
 
 /* ================================================================== */
-/* Sign-in pages: public navy and gold, inside the CMS shell           */
+/* Sign-in pages: the public matte black and gold, inside the CMS shell */
 /* ================================================================== */
 .site-auth {
   --paper: 244 246 250;
-  --ink: 11 26 51;
-  --void: 6 12 24;
-  --charcoal: 12 22 42;
-  --navy: 16 37 72;
+  --ink: 17 17 18;
+  --void: 14 14 15;
+  --charcoal: 24 24 26;
+  --navy: 22 22 24;
 }
 .auth-globe {
   background-image:
     radial-gradient(rgb(242 181 58 / 0.55) 1.1px, transparent 1.6px),
-    radial-gradient(circle at 32% 28%, #1a3a72, #0a1a38 68%);
+    radial-gradient(circle at 32% 28%, #2a2a2d, #121213 68%);
   background-size: 12px 12px, 100% 100%;
   box-shadow:
     0 0 120px rgb(242 181 58 / 0.12),
-    inset -40px -30px 80px rgb(2 6 16 / 0.7);
+    inset -40px -30px 80px rgb(0 0 0 / 0.7);
   animation: auth-globe-turn 60s linear infinite;
 }
 @keyframes auth-globe-turn {
   to {
     background-position: 480px 0, 0 0;
+  }
+}
+
+/* ================================================================== */
+/* World map behind the public site (components/WorldWire.tsx)         */
+/* The dots are one small picture, on every device. On wide            */
+/* screens a canvas on top carries the moving stories.                 */
+/* ================================================================== */
+.world-map {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--map-level, 1);
+  transition: opacity 0.8s ease;
+}
+/* Quieter behind reading pages, full strength where there is room for it. */
+.world-map[data-level="quiet"] {
+  --map-level: 0.5;
+}
+.world-map__sheet {
+  --map-w: max(116vw, 122vh);
+  position: absolute;
+  left: calc(50% - var(--map-w) / 2);
+  top: 50%;
+  width: var(--map-w);
+  aspect-ratio: 2.2557;
+  transform: translateY(-48%);
+  /* The picture is a mask over a plain colour, not a background image: a
+     background this large would count as the page's "largest content" (LCP)
+     in Google's speed scores. */
+  background-color: #1b3566;
+  -webkit-mask: url("/world-dots.svg") center / 100% 100% no-repeat;
+  mask: url("/world-dots.svg") center / 100% 100% no-repeat;
+  opacity: 0.2;
+}
+.dark .world-map__sheet {
+  background-color: #fff;
+  opacity: 0.15;
+}
+.world-map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Phones and small tablets: closer in, with Pakistan near the middle. */
+@media (max-width: 1023px) {
+  .world-map__sheet {
+    --map-w: 165vh;
+    left: calc(56vw - var(--map-w) * 0.611);
+    opacity: 0.15;
+  }
+  .dark .world-map__sheet {
+    opacity: 0.11;
+  }
+}
+
+/* ================================================================== */
+/* Matte surfaces and scroll movement (About, legal and Tools pages)   */
+/* ================================================================== */
+/* A solid, non-glass card. Cheap to draw, so a page can hold many. */
+.matte {
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background-color: rgb(255 255 255 / 0.92);
+}
+.dark .matte {
+  border-color: rgb(255 255 255 / 0.08);
+  background-color: rgb(22 22 24);
+}
+
+/* Movement tied to scrolling, done by the browser itself (no JavaScript).
+   Browsers without it, and readers who prefer less motion, get the finished
+   state straight away. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .scroll-rise {
+      animation: scroll-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .scroll-light {
+      animation: scroll-light linear both;
+      animation-timeline: view();
+      animation-range: cover 12% cover 38%;
+    }
+    .scroll-fill {
+      animation: scroll-fill linear both;
+      animation-timeline: --story-path;
+      animation-range: cover 25% cover 65%;
+    }
+    .story-path {
+      view-timeline: --story-path block;
+    }
+  }
+}
+@keyframes scroll-rise {
+  from {
+    opacity: 0.2;
+    transform: translateY(2.25rem);
+  }
+}
+@keyframes scroll-light {
+  from {
+    opacity: 0.16;
+  }
+}
+@keyframes scroll-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* A slow band of words. Stops under the pointer, and wraps into plain rows
+   for readers who prefer less motion. */
+.word-band {
+  display: flex;
+  width: max-content;
+  animation: word-band 60s linear infinite;
+}
+.word-band:hover {
+  animation-play-state: paused;
+}
+@keyframes word-band {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-band {
+    width: auto;
+    animation: none;
+  }
+  .word-band > * {
+    flex-wrap: wrap;
+  }
+  .word-band > [aria-hidden="true"] {
+    display: none;
   }
 }

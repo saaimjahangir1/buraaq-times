@@ -53,8 +53,8 @@ export default async function ToolCategoryPage({ params }: { params: { slug: str
         <ChevronRight size={13} aria-hidden="true" />
         <Link href="/tools" className="focus-ring rounded font-semibold text-signal">Tools</Link>
       </nav>
-      <header className="mt-4 border-b border-ink/10 pb-6 dark:border-white/10">
-        <h1 className="font-display text-[2.4rem] font-extrabold leading-none tracking-[-0.03em] text-ink dark:text-white sm:text-5xl">{category.name}</h1>
+      <header className="mt-5">
+        <h1 className="headline text-[clamp(2.5rem,6.4vw,5.25rem)] leading-[1] tracking-[-0.03em] text-ink dark:text-white">{category.name}</h1>
         <p className="mt-3 max-w-2xl font-serif text-[1.05rem] leading-relaxed text-ink/65 dark:text-white/60">{category.description}</p>
       </header>
       <div className="mt-8">

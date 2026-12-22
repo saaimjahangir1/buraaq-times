@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
 
-// The sign-in screen shared by the CMS and the proofreading desk: a navy
+// The sign-in screen shared by the CMS and the proofreading desk: a black
 // panel with the masthead on the left (desktop), the form on the right.
-// Always dark, in the public site's navy and gold (not the warm CMS theme).
+// Always dark, in the public site's matte black and gold (not the warm CMS theme).
 export default function AuthShell({
   headline,
   text,
@@ -19,7 +19,7 @@ export default function AuthShell({
       {/* Background light */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute -left-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(closest-side,rgb(242_181_58/0.14),transparent)]" />
-        <div className="absolute -bottom-48 right-[-10rem] h-[40rem] w-[40rem] rounded-full bg-[radial-gradient(closest-side,rgb(40_82_170/0.28),transparent)]" />
+        <div className="absolute -bottom-48 right-[-10rem] h-[40rem] w-[40rem] rounded-full bg-[radial-gradient(closest-side,rgb(255_255_255/0.05),transparent)]" />
       </div>
 
       <div className="relative grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)]">

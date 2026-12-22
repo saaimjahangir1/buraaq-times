@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import LegalPage from "@/components/legal/LegalPage";
+import LegalPage, { type LegalPoint } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -11,10 +11,19 @@ export const metadata: Metadata = {
 const UPDATED = "7 October 2026";
 const CONTACT_EMAIL = "theburaaqtimes@gmail.com";
 
+// Taken from the terms themselves. If you change a section, check its line here.
+const IN_SHORT: LegalPoint[] = [
+  { title: "Share, with credit", text: "Link to our stories and quote short extracts, with clear credit and a link back.", section: 1 },
+  { title: "Your comments are yours", text: "You keep ownership of what you write and allow us to show it here.", section: 2 },
+  { title: "Check what the AI writes", text: "AI results can be wrong or incomplete, so check anything important.", section: 3 },
+  { title: "Ads don't steer our editors", text: "Advertising does not influence our editorial decisions.", section: 4 },
+];
+
 export default function TermsPage() {
   return (
     <LegalPage
-      eyebrow="Legal"
+      path="/terms"
+      points={IN_SHORT}
       title="Terms of Service"
       updated={UPDATED}
       intro={

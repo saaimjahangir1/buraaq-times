@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Points, PointMaterial, QuadraticBezierLine } from "@react-three/drei";
 import * as THREE from "three";
+import { useTheme } from "@/app/(site)/providers";
 
 // A dotted globe turned toward Pakistan, with gold lines out to the cities
 // our stories most often come from. Shown in the newsletter band only.
@@ -97,7 +98,7 @@ function Home() {
   );
 }
 
-function Globe() {
+function Globe({ core }: { core: string }) {
   const group = useRef<THREE.Group>(null);
   const face = THREE.MathUtils.degToRad(-HOME[1]);
   useFrame(({ clock }) => {
@@ -110,7 +111,7 @@ function Globe() {
       <group ref={group} rotation={[0, face, 0]}>
         <mesh>
           <sphereGeometry args={[R * 0.985, 48, 48]} />
-          <meshBasicMaterial color="#0A1A38" transparent opacity={0.85} />
+          <meshBasicMaterial color={core} transparent opacity={0.85} />
         </mesh>
         <Dots />
         {CITIES.map((c, i) => (
@@ -123,9 +124,10 @@ function Globe() {
 }
 
 export default function NewsGlobe() {
+  const { theme } = useTheme();
   return (
     <Canvas dpr={[1, 1.75]} camera={{ position: [0, 0, 4.6], fov: 45 }} gl={{ antialias: true, alpha: true }}>
-      <Globe />
+      <Globe core={theme === "dark" ? "#101011" : "#0A1A38"} />
     </Canvas>
   );
 }

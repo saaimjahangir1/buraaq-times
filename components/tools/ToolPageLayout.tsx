@@ -53,7 +53,7 @@ export default function ToolPageLayout({
       </nav>
 
       <header className="mt-5 flex items-start gap-5 border-b border-ink/10 pb-7 dark:border-white/10">
-        <span className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-navy text-gold shadow-[0_12px_30px_-14px_rgb(16_37_72/0.7)] ring-1 ring-gold/30 sm:flex">
+        <span className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-navy text-gold shadow-[0_12px_30px_-14px_rgb(var(--navy)/0.7)] ring-1 ring-gold/30 sm:flex">
           <ToolIcon name={tool.icon} size={28} />
         </span>
         <div className="min-w-0 max-w-3xl">

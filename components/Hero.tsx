@@ -76,7 +76,7 @@ export default function Hero({ post }: { post: Post }) {
       </motion.div>
 
       {/* Shade so white text always reads, and a warm light that follows the pointer */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#060C18]/90 via-[#060C18]/35 to-[#060C18]/5" />
+      <div className="absolute inset-0 bg-gradient-to-t from-void/90 via-void/35 to-void/5" />
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100"
@@ -90,7 +90,7 @@ export default function Hero({ post }: { post: Post }) {
           className="glass-media max-w-2xl rounded-[1.4rem] p-5 sm:p-7"
         >
           <motion.div {...enter(0.25)} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-white/75">
-            <span className="rounded-full bg-gold px-2.5 py-1 font-display text-xs font-bold text-[#0B1A33]">{post.category}</span>
+            <span className="rounded-full bg-gold px-2.5 py-1 font-display text-xs font-bold text-ink">{post.category}</span>
             <span>{post.date}</span>
             <span className="flex items-center gap-1">
               <Clock size={12} aria-hidden="true" /> {post.readTime}
@@ -112,7 +112,7 @@ export default function Hero({ post }: { post: Post }) {
               href={postHref(post)}
               target="_blank"
               rel="noopener noreferrer"
-              className="lg-droplet focus-ring group/btn flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0B1A33] transition hover:bg-gold"
+              className="lg-droplet focus-ring group/btn flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:bg-gold"
             >
               Read the story
               <ArrowUpRight size={15} aria-hidden="true" className="transition group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />

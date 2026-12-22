@@ -188,13 +188,14 @@ export default function ReadingAssistant({
     speakNextChunk();
   };
 
-  // Button follows scroll gently, stays upper-right
-  const y = useMotionValue(96);
+  // Button follows scroll gently, stays upper-right. It starts below the
+  // trending button (FeatherProgressWidget, 92px down and 48px tall).
+  const y = useMotionValue(152);
   const sy = useSpring(y, { stiffness: 120, damping: 20 });
   useEffect(() => {
     const onScroll = () => {
       const t = Math.min(window.scrollY * 0.04, 220);
-      y.set(96 + t);
+      y.set(152 + t);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

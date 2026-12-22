@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import ToolIcon from "./ToolIcon";
+import ToolDemo, { WIDE_DEMOS } from "./ToolDemo";
 
 /** What a tool listing needs (plain data, so it can be passed to client components). */
 export interface ToolCardData {
@@ -20,38 +19,39 @@ export function AccessBadge({ access }: { access: "FREE" | "PREMIUM" }) {
   return access === "PREMIUM" ? (
     <span className="rounded-full border border-amber-500/50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">Premium</span>
   ) : (
-    <span className="text-xs font-medium text-ink/50 dark:text-white/45">Free</span>
+    <span className="text-xs font-medium text-ink/60 dark:text-white/55">Free</span>
   );
 }
 
-/** One tool as a row in a list panel (see ToolList). */
+/** One tool as a card: a worked example on top, then its name and what it does. */
 export default function ToolCard({ tool }: { tool: ToolCardData }) {
   return (
     <Link
       href={tool.href}
-      className="focus-ring group flex items-start gap-4 rounded-2xl px-4 py-4 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/[0.04] sm:px-5"
+      className="matte focus-ring group flex h-full flex-col overflow-hidden rounded-3xl p-4 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-gold dark:hover:border-gold sm:p-6"
     >
-      <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/10 text-signal dark:border-white/10">
-        <ToolIcon name={tool.icon} size={19} />
+      <span aria-hidden="true" className="flex min-h-[7rem] flex-1 items-center sm:min-h-[8.5rem]">
+        <ToolDemo slug={tool.slug} icon={tool.icon} />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="font-display text-[1.05rem] font-bold leading-snug text-ink dark:text-white">{tool.name}</span>
-          <AccessBadge access={tool.access} />
-        </span>
-        <span className="mt-1 block text-sm leading-relaxed text-ink/60 dark:text-white/55">{tool.description}</span>
+      <span className="mt-4 block border-t border-ink/10 pt-4 dark:border-white/10">
+        <span className="block font-display text-[0.98rem] font-bold leading-snug text-ink dark:text-white sm:text-[1.08rem]">{tool.name}</span>
+        <span className="mt-1.5 hidden text-sm leading-relaxed text-ink/65 dark:text-white/60 sm:block">{tool.description}</span>
+        {tool.access === "PREMIUM" ? (
+          <span className="mt-2 block">
+            <AccessBadge access={tool.access} />
+          </span>
+        ) : null}
       </span>
-      <ChevronRight size={18} className="mt-2.5 shrink-0 text-ink/25 transition-transform group-hover:translate-x-0.5 group-hover:text-signal dark:text-white/25" aria-hidden="true" />
     </Link>
   );
 }
 
-/** Tools as rows inside one panel; two columns on wide screens. */
+/** Tools as a grid of cards: two across on phones, up to four on wide screens. */
 export function ToolList({ tools }: { tools: ToolCardData[] }) {
   return (
-    <ul className="glass grid gap-x-2 rounded-[1.75rem] p-2 lg:grid-cols-2">
+    <ul className="grid grid-flow-dense grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {tools.map((t) => (
-        <li key={t.slug}>
+        <li key={t.slug} className={WIDE_DEMOS.has(t.slug) ? "col-span-2" : ""}>
           <ToolCard tool={t} />
         </li>
       ))}

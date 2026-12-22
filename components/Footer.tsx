@@ -54,7 +54,7 @@ function Social({ icon: Icon, label, href }: { icon: LucideIcon | null; label: s
 
 export default function Footer() {
   return (
-    <footer className="relative mt-8 overflow-hidden bg-navy text-white dark:bg-[#081329]">
+    <footer className="relative mt-8 overflow-hidden bg-navy text-white dark:bg-[#0A0A0B]">
       {/* A gold hairline and a soft glow along the top edge */}
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-72 w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(242_181_58/0.12),transparent)]" />
