@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Search as SearchIcon, X } from "lucide-react";
 import ToolCard, { ToolList, AccessBadge, type ToolCardData } from "./ToolCard";
-import { WIDE_DEMOS } from "./ToolDemo";
+import { wideCards } from "./ToolDemo";
 import LeadPreview from "./LeadPreview";
 
 interface CategoryData {
@@ -44,6 +44,7 @@ export default function ToolsDirectory({
   const shown = searching
     ? tools.filter((t) => `${t.name} ${t.description} ${t.categoryName}`.toLowerCase().includes(q))
     : tools.filter((t) => t.slug !== lead?.slug && (!category || t.categorySlug === category));
+  const wide = wideCards(shown.map((t) => t.slug));
   const showLead = Boolean(lead) && !searching && (!category || lead!.categorySlug === category);
 
   // "/" jumps to the search box, as on many sites.
@@ -74,7 +75,7 @@ export default function ToolsDirectory({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search tools, e.g. resume or salary"
+              placeholder="Search tools, e.g. resume or PDF"
               className="w-full min-w-0 bg-transparent font-display text-base font-semibold text-ink outline-none placeholder:font-medium placeholder:text-ink/55 dark:text-white dark:placeholder:text-white/55 sm:text-xl [&::-webkit-search-cancel-button]:hidden"
             />
             {query ? (
@@ -149,7 +150,7 @@ export default function ToolsDirectory({
               </li>
             ) : null}
             {shown.map((t) => (
-              <li key={t.slug} className={WIDE_DEMOS.has(t.slug) ? "col-span-2" : ""}>
+              <li key={t.slug} className={showLead && shown.length === 1 ? "col-span-2 lg:row-span-2" : wide.has(t.slug) ? "col-span-2" : ""}>
                 <ToolCard tool={t} />
               </li>
             ))}

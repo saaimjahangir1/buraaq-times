@@ -522,7 +522,7 @@ function UsageTab({ names }: { names: Map<string, string> }) {
             {u.tools.length === 0 ? (
               <tr>
                 <td colSpan={5} className={`px-4 py-8 text-center ${soft}`}>
-                  No AI runs yet. This fills up once an AI tool (the first is the AI Writing Assistant, in Phase 3) is on the site.
+                  No AI runs yet. This fills up once people use an AI tool, such as the AI Writing Assistant.
                 </td>
               </tr>
             ) : (

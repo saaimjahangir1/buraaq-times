@@ -127,7 +127,87 @@ function Gpa() {
   );
 }
 
+/** A small sheet of paper with a few lines on it. */
+function Sheet({ className = "", lines = 4, gold = false }: { className?: string; lines?: number; gold?: boolean }) {
+  return (
+    <div className={`w-11 space-y-1 rounded-md border bg-white p-1.5 shadow-sm transition-transform duration-500 ease-out sm:w-[3.25rem] sm:p-2 ${gold ? "border-gold" : "border-black/30"} ${className}`}>
+      {Array.from({ length: lines }, (_, i) => (
+        <div key={i} className={`h-[3px] rounded-full ${i === 0 && gold ? "bg-gold" : "bg-ink/30"} ${i === lines - 1 ? "w-3/5" : "w-full"}`} />
+      ))}
+      <div className="h-2.5 sm:h-4" />
+    </div>
+  );
+}
+
+function Picture({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 56 44" className={`w-14 rounded-md shadow-sm transition-transform duration-500 ease-out sm:w-16 ${className}`}>
+      <rect width="56" height="44" rx="4" className="fill-ink/80 dark:fill-white/25" />
+      <circle cx="41" cy="13" r="5" className="fill-gold" />
+      <path d="M0 40 L17 20 L28 32 L37 24 L56 41 L56 44 L0 44 Z" className="fill-white/55" />
+    </svg>
+  );
+}
+
+const ARROW = "h-0.5 w-4 shrink-0 rounded-full bg-gold sm:w-6";
+
 const DEMOS: Record<string, () => JSX.Element> = {
+  "ai-writing-assistant": () => (
+    <p className="font-serif text-[1.02rem] leading-snug text-ink/65 dark:text-white/60 sm:text-[1.2rem]">
+      <del className="decoration-gold decoration-2">She don&apos;t knows</del> <span className="font-bold text-ink dark:text-white">She doesn&apos;t know</span>
+    </p>
+  ),
+  "merge-pdf": () => (
+    <div className="flex items-center gap-2.5 sm:gap-3">
+      <div className="relative h-[4.5rem] w-14 sm:w-16">
+        <Sheet className="absolute left-0 top-0 -rotate-6 group-hover:rotate-0" />
+        <Sheet className="absolute left-2.5 top-2 rotate-6 group-hover:rotate-0 sm:left-3" />
+      </div>
+      <span className={ARROW} />
+      <Sheet gold lines={6} />
+    </div>
+  ),
+  "split-pdf": () => (
+    <div className="flex items-center gap-1">
+      <Sheet className="group-hover:-translate-x-1" />
+      <span className="h-16 border-l-2 border-dashed border-gold sm:h-20" />
+      <Sheet className="group-hover:translate-x-1" />
+    </div>
+  ),
+  "extract-pdf-pages": () => (
+    <div className="flex items-end gap-1.5">
+      <Sheet className="hidden opacity-60 sm:block" />
+      <Sheet gold className="-translate-y-2.5 group-hover:-translate-y-4" />
+      <Sheet className="opacity-60" />
+    </div>
+  ),
+  "rotate-pdf": () => (
+    <div className="flex items-center gap-4">
+      <Sheet gold className="rotate-90 group-hover:rotate-0" />
+      <p className={BIG}>90°</p>
+    </div>
+  ),
+  "compress-pdf": () => (
+    <div className="flex items-center gap-2.5 sm:gap-3.5">
+      <Sheet lines={5} className="scale-110 opacity-70" />
+      <span className={ARROW} />
+      <Sheet gold lines={3} className="scale-75 group-hover:scale-[0.62]" />
+    </div>
+  ),
+  "image-to-pdf": () => (
+    <div className="flex items-center gap-2.5 sm:gap-3">
+      <Picture className="-rotate-3 group-hover:rotate-0" />
+      <span className={ARROW} />
+      <Sheet gold />
+    </div>
+  ),
+  "pdf-to-images": () => (
+    <div className="flex items-center gap-2.5 sm:gap-3">
+      <Sheet />
+      <span className={ARROW} />
+      <Picture className="rotate-3 group-hover:rotate-0" />
+    </div>
+  ),
   "resume-builder": () => (
     <div className="w-24 -rotate-2 space-y-1.5 rounded-lg bg-white p-3 shadow-lg ring-1 ring-black/10">
       <div className="h-2 w-2/3 rounded-full bg-ink" />
@@ -165,8 +245,32 @@ const DEMOS: Record<string, () => JSX.Element> = {
   "data-storage-converter": Storage,
 };
 
-/** Cards twice as wide: four of them, so today's calculators fill their rows exactly. */
-export const WIDE_DEMOS = new Set(["salary-calculator", "loan-calculator", "length-converter", "cgpa-calculator"]);
+// Cards that look good twice as wide, best first.
+const WIDE_FIRST = [
+  "salary-calculator",
+  "loan-calculator",
+  "length-converter",
+  "cgpa-calculator",
+  "ai-writing-assistant",
+  "merge-pdf",
+  "image-to-pdf",
+  "data-storage-converter",
+  "pdf-to-images",
+  "compress-pdf",
+];
+
+/**
+ * Which cards to draw twice as wide. The first few always are; more are added
+ * until the cards fill rows of four exactly, whatever is switched on in the CMS.
+ */
+export function wideCards(slugs: string[]): Set<string> {
+  const wide = new Set(WIDE_FIRST.slice(0, 4).filter((s) => slugs.includes(s)));
+  for (const s of WIDE_FIRST) {
+    if ((slugs.length + wide.size) % 4 === 0) break;
+    if (slugs.includes(s)) wide.add(s);
+  }
+  return wide;
+}
 
 export default function ToolDemo({ slug, icon }: { slug: string; icon: string }) {
   const Demo = DEMOS[slug];

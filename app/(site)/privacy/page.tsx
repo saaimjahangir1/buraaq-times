@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const UPDATED = "27 October 2026";
+const UPDATED = "22 December 2026";
 const CONTACT_EMAIL = "theburaaqtimes@gmail.com";
 
 // Taken from the policy itself. If you change a section, check its line here.
@@ -64,6 +64,16 @@ export default function PrivacyPage() {
           resume&rdquo;, your experience, education, projects and skills are sent to an AI service to write the text; your
           name and contact details are not sent to the AI. To have your saved resume deleted, contact us.
         </li>
+        <li>
+          <strong>AI Writing Assistant:</strong> the text you enter is sent to an AI service to be edited and sent back
+          to you. We do not save your text or the result. To apply the daily limit and watch costs, we record that the
+          tool was used, when, how much text the AI handled, the random identifier described below and a scrambled
+          (hashed) form of your IP address.
+        </li>
+        <li>
+          <strong>PDF tools, calculators and converters:</strong> these run in your own browser. The files you open and
+          the numbers you type are not sent to us.
+        </li>
       </ul>
       <p>
         <strong>Information collected automatically.</strong>
@@ -83,7 +93,8 @@ export default function PrivacyPage() {
       <p>We use a small number of cookies and browser storage items of our own:</p>
       <ul>
         <li>
-          <code>bt_vid</code> — a random identifier that remembers which articles you liked or saved. It lasts up to
+          <code>bt_vid</code> — a random identifier that remembers which articles you liked or saved, and counts your
+          daily free uses of AI tools. It lasts up to
           two years and contains no personal information.
         </li>
         <li>
@@ -172,7 +183,7 @@ export default function PrivacyPage() {
         <li>Upstash — short-lived records used to limit spam and abuse;</li>
         <li>
           Google Gemini — powers the AI reading tools (word meanings, summaries and further reading use the text of the
-          article you are reading) and the AI Resume Builder;
+          article you are reading), the AI Resume Builder and the AI Writing Assistant;
         </li>
         <li>our email provider — delivers contact-form messages, account emails and the daily briefing;</li>
         <li>Google Analytics — visitor statistics, as described in section 2;</li>

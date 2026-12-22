@@ -64,6 +64,9 @@ export async function geminiGenerate(req: {
         lastStatus = 200;
         continue;
       }
+      if (cand?.finishReason === "MAX_TOKENS" && !req.json) {
+        throw new AiError("Gemini answer was cut off (MAX_TOKENS)", "The answer was too long to finish. Please try a shorter text.");
+      }
       const u = data.usageMetadata ?? {};
       return {
         text,

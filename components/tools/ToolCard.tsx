@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ToolDemo, { WIDE_DEMOS } from "./ToolDemo";
+import ToolDemo, { wideCards } from "./ToolDemo";
 
 /** What a tool listing needs (plain data, so it can be passed to client components). */
 export interface ToolCardData {
@@ -48,10 +48,11 @@ export default function ToolCard({ tool }: { tool: ToolCardData }) {
 
 /** Tools as a grid of cards: two across on phones, up to four on wide screens. */
 export function ToolList({ tools }: { tools: ToolCardData[] }) {
+  const wide = wideCards(tools.map((t) => t.slug));
   return (
     <ul className="grid grid-flow-dense grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {tools.map((t) => (
-        <li key={t.slug} className={WIDE_DEMOS.has(t.slug) ? "col-span-2" : ""}>
+        <li key={t.slug} className={wide.has(t.slug) ? "col-span-2" : ""}>
           <ToolCard tool={t} />
         </li>
       ))}

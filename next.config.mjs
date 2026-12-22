@@ -39,6 +39,8 @@ const nextConfig = {
         source: "/:all*(png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf)",
         headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
       },
+      // The PDF reader used by the PDF tools (scripts/copy-pdfjs.mjs).
+      { source: "/pdfjs/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
       // Signed-in API answers must never be stored by browsers or proxies.
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }] },
     ];

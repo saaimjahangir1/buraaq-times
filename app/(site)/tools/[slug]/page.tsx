@@ -7,7 +7,7 @@ import { jsonLdString } from "@/lib/seo";
 import { getPublishedPosts } from "@/lib/public-data";
 import type { Post } from "@/lib/types";
 import ToolPageLayout from "@/components/tools/ToolPageLayout";
-import { TOOL_INTERFACES } from "@/components/tools/registry";
+import ToolInterface from "@/components/tools/ToolInterface";
 
 export const revalidate = 300;
 
@@ -38,8 +38,6 @@ export default async function ToolPage({ params }: { params: { slug: string } })
   if (!tool) notFound();
   // Tools with a page of their own (e.g. the Resume Builder) live there.
   if (tool.kind === "page" && tool.href !== `/tools/${tool.slug}`) redirect(tool.href);
-  const Interface = TOOL_INTERFACES[tool.slug];
-  if (!Interface) notFound();
 
   const [{ tools }, posts] = await Promise.all([getLiveTools(), getPublishedPosts().catch(() => [] as Post[])]);
   const related = tools.filter((t) => t.slug !== tool.slug && t.category.slug === tool.category.slug).slice(0, 3);
@@ -64,7 +62,7 @@ export default async function ToolPage({ params }: { params: { slug: string } })
         related={related.map(toCard)}
         stories={stories}
       >
-        <Interface slug={tool.slug} />
+        <ToolInterface slug={tool.slug} />
       </ToolPageLayout>
     </>
   );
