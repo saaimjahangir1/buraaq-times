@@ -827,21 +827,6 @@ html:not(.dark) .cms-warm .hover\:text-signal:hover:not(.dark .hover\:text-signa
   --charcoal: 24 24 26;
   --navy: 22 22 24;
 }
-.auth-globe {
-  background-image:
-    radial-gradient(rgb(242 181 58 / 0.55) 1.1px, transparent 1.6px),
-    radial-gradient(circle at 32% 28%, #2a2a2d, #121213 68%);
-  background-size: 12px 12px, 100% 100%;
-  box-shadow:
-    0 0 120px rgb(242 181 58 / 0.12),
-    inset -40px -30px 80px rgb(0 0 0 / 0.7);
-  animation: auth-globe-turn 60s linear infinite;
-}
-@keyframes auth-globe-turn {
-  to {
-    background-position: 480px 0, 0 0;
-  }
-}
 
 /* ================================================================== */
 /* World map behind the public site (components/WorldWire.tsx)         */

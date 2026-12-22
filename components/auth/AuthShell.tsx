@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
+import DottedGlobe from "@/components/DottedGlobe";
 
 // The sign-in screen shared by the CMS and the proofreading desk: a black
 // panel with the masthead on the left (desktop), the form on the right.
@@ -29,7 +30,7 @@ export default function AuthShell({
             <BrandMark tone="ink" idle={false} className="aspect-[423/125] h-14 text-white" />
           </Link>
 
-          <div className="relative z-10 mt-auto max-w-lg">
+          <div className="pointer-events-none relative z-10 mt-auto max-w-lg [&_a]:pointer-events-auto">
             <h2 className="headline text-[2.6rem] leading-[1.08] text-white xl:text-5xl">{headline}</h2>
             <p className="mt-5 max-w-md font-serif text-[1.05rem] leading-relaxed text-white/65">{text}</p>
             <Link
@@ -41,8 +42,10 @@ export default function AuthShell({
             </Link>
           </div>
 
-          {/* A dotted globe, turning slowly */}
-          <div aria-hidden="true" className="auth-globe pointer-events-none absolute -right-40 top-1/2 h-[34rem] w-[34rem] -translate-y-1/2 rounded-full" />
+          {/* The turning globe, with stories travelling over it. It can be spun by dragging. */}
+          <DottedGlobe className="absolute right-[-7%] top-[43%] w-[clamp(27rem,min(46vw,90svh),52rem)] max-w-none -translate-y-1/2" />
+          {/* Keeps the words readable where they cross the globe */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(75%_62%_at_12%_92%,rgb(var(--void)/0.94)_35%,rgb(var(--void)/0.6)_62%,transparent)]" />
         </aside>
 
         {/* Form */}
